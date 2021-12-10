@@ -8,8 +8,13 @@
 
 
 //
-// this **is** NVGColor, in our nvg branch we will typedef this to NVGColor
+// this **is** NVGcolor. MulleCG will use NVGcolor and typedef this as CGColor.
+// So this will be transparent to the API user, who can then use
+// CGColorMakeRGBA in drawing calls without casts
 //
+#ifndef CG_COLOR_DEFINED
+# define CG_COLOR_DEFINED
+
 struct CGColor
 {
    union
@@ -21,16 +26,19 @@ struct CGColor
       };
    };
 };
-#define CG_COLOR_DEFINED
+
+typedef struct CGColor   CGColor;
+
+#endif
 
 
-typedef void          *CGColorSpace;  // unsure yet, probably an enum later on
+typedef void             *CGColorSpace;  // unsure yet, probably an enum later on
 
 
 //
 // the CGHexColor is uintptr_t sized for later use as NSUInteger
 //
-typedef uintptr_t    CGHexColor;
+typedef uintptr_t        CGHexColor;
 
 //
 //// superflous make-pretend cast helper
@@ -60,30 +68,30 @@ static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, fl
 }
 
 
-static inline struct CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
+static inline CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
    assert( b >= 0.0 && b <= 1.0);
    assert( a >= 0.0 && a <= 1.0);
 
-   return( (struct CGColor) { .r = r, .g = g, .b = b, .a = a });
+   return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
 }
 
 
-static inline struct CGColor   CGColorMakeRGB( float r, float g, float b)
+static inline CGColor   CGColorMakeRGB( float r, float g, float b)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
    assert( b >= 0.0 && b <= 1.0);
 
-   return( (struct CGColor) { .r = r, .g = g, .b = b, .a = 1.0f });
+   return( (CGColor) { .r = r, .g = g, .b = b, .a = 1.0f });
 }
 
 
 // NVGColor is a float[ 4] in reality
 //// MEMO: called "With" because we are not creating an unsigndInteger
-//static inline struct CGColor   CGColorMakeWithUnsignedInteger( NSUInteger color)
+//static inline CGColor   CGColorMakeWithUnsignedInteger( NSUInteger color)
 //{
 // return nvgRGBA(
 //    (color >> 24) & 0xff,
@@ -92,7 +100,7 @@ static inline struct CGColor   CGColorMakeRGB( float r, float g, float b)
 //    (color >> 0) & 0xff);
 //}
 
-static inline struct CGColor   CGColorMakeWithHexColor( CGHexColor color)
+static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 {
    return CGColorMakeRGBA(
        (color >> 24) & 0xff,
@@ -103,7 +111,7 @@ static inline struct CGColor   CGColorMakeWithHexColor( CGHexColor color)
 
 
 // MEMO: NOT called "With" because we are making a gray color
-static inline struct CGColor   CGColorMakeGray( float gray, float alpha)
+static inline CGColor   CGColorMakeGray( float gray, float alpha)
 {
    assert( gray >= 0.0 && gray <= 1.0);
 
@@ -111,7 +119,7 @@ static inline struct CGColor   CGColorMakeGray( float gray, float alpha)
 }
 
 
-static inline struct CGColor   CGColorMakeGrayOpaque( float gray)
+static inline CGColor   CGColorMakeGrayOpaque( float gray)
 {
    assert( gray >= 0.0 && gray <= 1.0);
 
@@ -120,11 +128,11 @@ static inline struct CGColor   CGColorMakeGrayOpaque( float gray)
 
 
 // here alpha is not like nvg 0-255 but 0-1
-struct CGColor  CGColorMakeHSLA(float h, float s, float l, float a);
+CGColor  CGColorMakeHSLA(float h, float s, float l, float a);
 
 // Returns color value specified by hue, saturation and lightness.
 // HSL values are all in range [0..1], alpha will be set to 1.0.
-static inline struct CGColor   CGColorMakeHSL( float h, float s, float l)
+static inline CGColor   CGColorMakeHSL( float h, float s, float l)
 {
    assert( h >= 0.0 && h <= 1.0);
    assert( s >= 0.0 && s <= 1.0);
@@ -136,28 +144,28 @@ static inline struct CGColor   CGColorMakeHSL( float h, float s, float l)
 
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
-struct CGColor   CGColorMakeHSVA( float h, float s, float v, float a);
+CGColor   CGColorMakeHSVA( float h, float s, float v, float a);
 
 // HSL values are all in range [0..1], alpha will be set to 1.0.
-static inline struct CGColor
+static inline CGColor
    CGColorMakeHSV( float h, float s, float l)
 {
    return( CGColorMakeHSVA( h, s, l, 1.0));
 }
 
 // just convenience for same color, different name
-static inline struct CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
+static inline CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
 {
    return( CGColorMakeHSVA( h, s, l, a));
 }
 
-static inline struct CGColor   CGColorMakeHSB( float h, float s, float l)
+static inline CGColor   CGColorMakeHSB( float h, float s, float l)
 {
    return( CGColorMakeHSVA( h, s, l, 1.0));
 }
 
 
-static inline struct CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
+static inline CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
 {
    color &= ~mask;
    color |= ((CGHexColor) rand()) & mask;
@@ -165,19 +173,19 @@ static inline struct CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor m
 }
 
 
-static inline struct CGColor   CGColorMakeRandomOpaque( void)
+static inline CGColor   CGColorMakeRandomOpaque( void)
 {
    return( CGColorMakeRandom( 0xFF, 0xFFFFFF00));
 }
 
 
-static inline int    CGColorGetNumberOfComponents( struct CGColor color)
+static inline int    CGColorGetNumberOfComponents( CGColor color)
 {
    return( 4);
 }
 
 
-static inline void   CGColorGetComponents( struct CGColor color, float *components)
+static inline void   CGColorGetComponents( CGColor color, float *components)
 {
    components[ 0] = color.r;
    components[ 1] = color.g;
@@ -186,7 +194,7 @@ static inline void   CGColorGetComponents( struct CGColor color, float *componen
 }
 
 
-//static inline NSUInteger   CGColorGetUnsignedInteger( struct CGColor color)
+//static inline NSUInteger   CGColorGetUnsignedInteger( CGColor color)
 //{
 //   return( ((uint32_t) (color.r * 0xFF) << 24)
 //         | ((uint32_t) (color.g * 0xFF) << 16)
@@ -195,7 +203,7 @@ static inline void   CGColorGetComponents( struct CGColor color, float *componen
 //}
 //
 
-static inline CGHexColor   CGColorGetHexColor( struct CGColor color)
+static inline CGHexColor   CGColorGetHexColor( CGColor color)
 {
    return( ((CGHexColor) (color.r * 0xFF) << 24)
          | ((CGHexColor) (color.g * 0xFF) << 16)
@@ -205,7 +213,7 @@ static inline CGHexColor   CGColorGetHexColor( struct CGColor color)
 }
 
 
-static inline float   CGColorGetGray( struct CGColor color)
+static inline float   CGColorGetGray( CGColor color)
 {
    return( ( (0.2125f * color.r)
            + (0.7154f * color.b)
@@ -216,30 +224,30 @@ static inline float   CGColorGetGray( struct CGColor color)
 
 
 
-void  CGColorGetHSLAComponents( struct CGColor color, float *components);
+void  CGColorGetHSLAComponents( CGColor color, float *components);
 
 // this is the same as HSBA, third parameter is weird brightness :)
 // Lossless back and forth conversion between RGBA and HSBA is not possible.
 // Nanovg only works with RGBA. It's best to keep HSBA separate operate on
 // it and then convert to RGBA for actual drawing.
 //
-void  CGColorGetHSVAComponents( struct CGColor color, float *components);
+void  CGColorGetHSVAComponents( CGColor color, float *components);
 
 // HSL values are all in range [0..1], alpha will be set to 255.
 static inline void
-   CGColorGetHSBAComponents( struct CGColor color, float *components)
+   CGColorGetHSBAComponents( CGColor color, float *components)
 {
    CGColorGetHSVAComponents( color, components);
 }
 
 
-static inline float   CGColorGetAlpha( struct CGColor color)
+static inline float   CGColorGetAlpha( CGColor color)
 {
    return( color.a);
 }
 
 
-static inline struct CGColor   CGColorDim( struct CGColor color, float factor)
+static inline CGColor   CGColorDim( CGColor color, float factor)
 {
    assert( factor > 0.0 && factor < 1.0);
    color.a = color.a * factor;
@@ -259,23 +267,23 @@ static inline int   CGAlphaIsOpaque( float a)
 
 
 
-static inline int   CGColorIsTransparent( struct CGColor color)
+static inline int   CGColorIsTransparent( CGColor color)
 {
    return( CGAlphaIsTransparent( color.a));  // assume rounding up and 16 bit color depth
 }
 
 
-static inline int   CGColorIsOpaque( struct CGColor color)
+static inline int   CGColorIsOpaque( CGColor color)
 {
    return( CGAlphaIsOpaque( color.a));
 }
 
 
-static inline int   CGColorEqualToColor( struct CGColor color, struct CGColor other)
+static inline int   CGColorEqualToColor( CGColor color, CGColor other)
 {
    // CGColor is not really a ref..
-   return( ! memcmp( &color, &other, sizeof( struct CGColor)));
+   return( ! memcmp( &color, &other, sizeof( CGColor)));
 }
 
 
-struct CGColor   CGColorMakeWithUTF8String( char *s);
+CGColor   CGColorMakeWithUTF8String( char *s);

@@ -465,7 +465,7 @@ static void   mulle_normalized_hsl_to_normalized_rgb(float hsl[3], float rgb[3])
 
 
 
-struct CGColor   CGColorMakeWithUTF8String( char *string)
+CGColor   CGColorMakeWithUTF8String( char *string)
 {
    size_t          len;
    unsigned int    rgba[ 4];
@@ -591,10 +591,10 @@ static float   cg__hue(float h, float m1, float m2)
 }
 
 
-struct CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
+CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
 {
    float            m1, m2;
-   struct CGColor   c;
+   CGColor   c;
 
    h = cg__modf(h, 1.0f);
    if (h < 0.0f)
@@ -616,7 +616,7 @@ struct CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
 //
 // https://stackoverflow.com/questions/17242144/javascript-convert-hsb-hsv-color-to-rgb-accurately/54024653#54024653
 //
-struct CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
+CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
 {
    double   r;
    double   g;
@@ -656,7 +656,7 @@ struct CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
 
 
 // https://stackoverflow.com/questions/17242144/javascript-convert-hsb-hsv-color-to-rgb-accurately/54024653#54024653
-void  CGColorGetHSVAComponents( struct CGColor color, float *components)
+void  CGColorGetHSVAComponents( CGColor color, float *components)
 {
    double   r;
    double   g;
@@ -715,7 +715,7 @@ void  CGColorGetHSVAComponents( struct CGColor color, float *components)
  * @param   Number  b       The blue color value
  * @return  Array           The HSL representation
  */
-void  CGColorGetHSLAComponents( struct CGColor color, float *components)
+void  CGColorGetHSLAComponents( CGColor color, float *components)
 {
    double max;
    double min;
