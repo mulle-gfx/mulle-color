@@ -703,6 +703,34 @@ void  CGColorGetHSVAComponents( CGColor color, float *components)
 }
 
 
+// TODO: check this
+CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
+{
+   h = cg__modf( h, 1.0);
+   s = cg__clampf( s, 0.0f, 1.0f);
+   l = cg__clampf( l, 0.0f, 1.0f);
+   CGColorMakeHSVA( h, s, l, a);
+}
+
+
+// MEMO: NOT called "With" because we are making a gray color
+// https://stackoverflow.com/questions/687261/converting-rgb-to-grayscale-intensity
+// Not super sure about this though..
+CGColor   CGColorMakeGray( float gray, float alpha)
+{
+   float   r;
+   float   g;
+   float   b;
+
+   assert( gray >= 0.0 && gray <= 1.0);
+
+   r = cg__clampf( gray / 0.2125f, 0.0, 1.0);
+   g = cg__clampf( gray / 0.7154f, 0.0, 1.0);
+   b = cg__clampf( gray / 0.0721f, 0.0, 1.0);
+
+   return( CGColorMakeRGBA( r, g, b, alpha));
+}
+
 
 // stolen from @mjackson: https://gist.github.com/mjackson/5311256
 /**
@@ -765,4 +793,15 @@ void  CGColorGetHSLAComponents( CGColor color, float *components)
   components[ 2] = l;
   components[ 3] = color.a;
 }
+
+
+CGColor   CGColorMakeDimmedColor( CGColor color, float value)
+{
+   float   hsba[ 4];
+
+   CGColorGetHSBAComponents( color, hsba);
+   hsba[ 2] -= value;
+   return( CGColorMakeHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
+}
+
 

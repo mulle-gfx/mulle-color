@@ -14,20 +14,26 @@
 //
 #ifndef CG_COLOR_DEFINED
 # define CG_COLOR_DEFINED
+# ifndef NO_WARN_CG_COLOR_DEFINED
+#  warning "CGColor.h defines CG_COLOR_DEFINED"
+# endif
 
-struct CGColor
+// this has to be named exactly like NVGcolor, otherwise the ivar checker
+// of the runtime will notice signature differences, if compiled with or
+// without MulleCG ..
+struct NVGcolor
 {
    union
    {
-      float rgba[4];
+      float   rgba[4];
       struct
       {
-         float r,g,b,a;
+         float  r,g,b,a;
       };
    };
 };
 
-typedef struct CGColor   CGColor;
+typedef struct NVGcolor   CGColor;
 
 #endif
 
@@ -54,7 +60,7 @@ typedef uintptr_t        CGHexColor;
 //}
 
 
-static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, float a)
+static inline CGHexColor   CGHexColorMakeRGBA( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
@@ -89,9 +95,10 @@ static inline CGColor   CGColorMakeRGB( float r, float g, float b)
 }
 
 
+
 // NVGColor is a float[ 4] in reality
 //// MEMO: called "With" because we are not creating an unsigndInteger
-//static inline CGColor   CGColorMakeWithUnsignedInteger( NSUInteger color)
+//static inline CGColor   CGColorMakeWithHexColor( NSUInteger color)
 //{
 // return nvgRGBA(
 //    (color >> 24) & 0xff,
@@ -100,9 +107,18 @@ static inline CGColor   CGColorMakeRGB( float r, float g, float b)
 //    (color >> 0) & 0xff);
 //}
 
+static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
+                                                  unsigned char g,
+                                                  unsigned char b,
+                                                  unsigned char a)
+{
+   return( CGColorMakeRGBA( r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f));
+}
+
+
 static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 {
-   return CGColorMakeRGBA(
+   return CGColorMakeWithRGBABytes(
        (color >> 24) & 0xff,
        (color >> 16) & 0xff,
        (color >> 8) & 0xff,
@@ -110,20 +126,14 @@ static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 }
 
 
-// MEMO: NOT called "With" because we are making a gray color
-static inline CGColor   CGColorMakeGray( float gray, float alpha)
-{
-   assert( gray >= 0.0 && gray <= 1.0);
-
-   return( CGColorMakeRGBA( 0.2125f * gray, 0.7154f * gray, 0.0721f * gray, alpha));
-}
+CGColor   CGColorMakeGray( float gray, float alpha);
 
 
 static inline CGColor   CGColorMakeGrayOpaque( float gray)
 {
    assert( gray >= 0.0 && gray <= 1.0);
 
-   return( CGColorMakeRGB( 0.2125f * gray, 0.7154f * gray, 0.0721f * gray));
+   return( CGColorMakeGray( gray, 1.0f));
 }
 
 
@@ -153,15 +163,13 @@ static inline CGColor
    return( CGColorMakeHSVA( h, s, l, 1.0));
 }
 
-// just convenience for same color, different name
-static inline CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
-{
-   return( CGColorMakeHSVA( h, s, l, a));
-}
+// float values are clamped down
+CGColor   CGColorMakeHSBA( float h, float s, float l, float a);
+
 
 static inline CGColor   CGColorMakeHSB( float h, float s, float l)
 {
-   return( CGColorMakeHSVA( h, s, l, 1.0));
+   return( CGColorMakeHSBA( h, s, l, 1.0));
 }
 
 
@@ -212,16 +220,13 @@ static inline CGHexColor   CGColorGetHexColor( CGColor color)
          );
 }
 
-
 static inline float   CGColorGetGray( CGColor color)
 {
    return( ( (0.2125f * color.r)
-           + (0.7154f * color.b)
-           + (0.0721f * color.g)
+           + (0.7154f * color.g)
+           + (0.0721f * color.b)
            ) * color.a);
 }
-
-
 
 
 void  CGColorGetHSLAComponents( CGColor color, float *components);
@@ -246,13 +251,16 @@ static inline float   CGColorGetAlpha( CGColor color)
    return( color.a);
 }
 
+//
+// uses HSBA to dim
+//
+CGColor   CGColorMakeDimmedColor( CGColor color, float value);
 
-static inline CGColor   CGColorDim( CGColor color, float factor)
+static inline CGColor   CGColorMakeBrightenedColor( CGColor color, float value)
 {
-   assert( factor > 0.0 && factor < 1.0);
-   color.a = color.a * factor;
-   return( color);
+   return( CGColorMakeDimmedColor( color, -value));
 }
+
 
 static inline int   CGAlphaIsTransparent( float a)
 {
@@ -266,7 +274,6 @@ static inline int   CGAlphaIsOpaque( float a)
 }
 
 
-
 static inline int   CGColorIsTransparent( CGColor color)
 {
    return( CGAlphaIsTransparent( color.a));  // assume rounding up and 16 bit color depth
@@ -277,6 +284,28 @@ static inline int   CGColorIsOpaque( CGColor color)
 {
    return( CGAlphaIsOpaque( color.a));
 }
+
+static inline CGColor   CGColorByAddingAlpha( CGColor color, float alpha)
+{
+   color.a += alpha;
+   return( color);
+}
+
+static inline CGColor   CGColorBySubtractingAlpha( CGColor color, float alpha)
+{
+   color.a -= alpha;
+   return( color);
+}
+
+
+static inline CGColor   CGColorByMultiplyingAlpha( CGColor color, float alpha)
+{
+   color.a *= alpha;
+   return( color);
+}
+
+
+
 
 
 static inline int   CGColorEqualToColor( CGColor color, CGColor other)

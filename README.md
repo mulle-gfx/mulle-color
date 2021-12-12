@@ -1,9 +1,75 @@
-# mulle_color
+# 🌈 mulle-color
 
-#### 👾 mulle_color does something
+#### 🌈 mulle-color converts between color models
 
-It works, sometimes.
+This library defines a `struct CGColor` which is a RGBA representation of a
+color with a `float` for red, green, blue, alpha each. The value range for each
+color component is 0.0 to 1.0 (inclusive).
 
+You have to trust your optimizing compiler with this library. gcc or clang
+should have no problems reducing many of the functions to close to nothing.
+
+
+#### Color creation
+
+Name                      | Description
+--------------------------|-------------------------
+CGColorMakeRGB            | calls CGColorMakeRGBA which alpha 1.0
+CGColorMakeRGBA           | the most basic color construction function
+CGColorMakeGray           | construct a gray scale color
+CGColorMakeGrayOpaque     | specify a gray level, with alpha implicitly 1.0
+CGColorMakeHSLA           |
+CGColorMakeHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
+CGColorMakeHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
+CGColorMakeHSV            |
+CGColorMakeHSB            | This is similiar to HSV, but the color components can "overshoot" the 0.0 to 1.0 range, which can be useful for animation
+CGColorMakeHSBA           | [https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html]()
+CGColorMakeRandom         | Sometimes useful for debugging
+CGColorMakeRandomOpaque   |
+CGColorMakeWithUTF8String | accepts hex color strings like '#fff' but also common color names like "goldenrod"
+
+#### Hex color format
+
+The `CGHexColor` type is a unsigned integer of at least 32bits. It
+contains the color in R G B A bytes, where R is shifted by 24 and A not
+shifted at all.
+
+`CGHexColor` can be more convenient to use in coding and its smaller in
+storage.
+
+Name                      | Description
+--------------------------|-------------------------
+CGHexColorMakeWithRGBA    | Create a `CGHexColor` from RGBA components
+CGColorGetHexColor        | Get a `CGHexColor` from the RGBA color.
+CGColorMakeWithHexColor   | Create a RGBA color from a `CGHexColor`
+
+#### Alpha information functions
+Name                         | Description
+-----------------------------|-------------------------
+CGAlphaIsTransparent         |
+CGAlphaIsOpaque              |
+
+#### Color information functions
+
+Name                         | Description
+-----------------------------|-------------------------
+CGColorGetNumberOfComponents |
+CGColorGetComponents         |
+CGColorGetGray               | the gray level is actually not just (r+g+b) / 3, but rather
+CGColorGetAlpha              |
+CGColorGetHSLAComponents     |
+CGColorGetHSVAComponents     |
+CGColorGetHSBAComponents     |
+CGColorIsTransparent         |
+CGColorIsOpaque              |
+CGColorEqualToColor          |
+
+#### Color operations
+
+Name                         | Description
+-----------------------------|-------------------------
+CGColorMakeDimmedColor       | Turn down the brightness by a specific value
+CGColorMakeBrightenedColor   | Turn up the brigness by a specific value
 
 ## mulle-sde
 
