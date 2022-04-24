@@ -129,7 +129,7 @@ static struct mulle_cstringuint32pair   color_table[] =
    { "greenyellow",          0xadff2fff },
    { "honeydew",             0xf0fff0ff },
    { "hotpink",              0xff69b4ff },
-   { "indianred ",           0xcd5c5cff },
+   { "indianred",            0xcd5c5cff },
    { "indigo",               0x4b0082ff },
    { "ivory",                0xfffff0ff },
    { "khaki",                0xf0e68cff },
@@ -713,10 +713,10 @@ CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
 }
 
 
-// MEMO: NOT called "With" because we are making a gray color
+// MEMO: NOT called "with" because we are making a gray color
 // https://stackoverflow.com/questions/687261/converting-rgb-to-grayscale-intensity
 // Not super sure about this though..
-CGColor   CGColorMakeGray( float gray, float alpha)
+CGColor   CGColorMakeMonochrome( float gray, float alpha)
 {
    float   r;
    float   g;
