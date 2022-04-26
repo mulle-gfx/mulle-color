@@ -5,6 +5,7 @@
 #include "include-private.h"
 
 #include <string.h>
+#include <ctype.h>
 #include <stdint.h>
 #include <assert.h>
 #include <math.h>
@@ -71,7 +72,8 @@ static struct mulle_cstringuint32pair
    return( NULL);
 }
 
-
+// might want to extend this table with "alice blue" or "alice-blue"
+//
 static struct mulle_cstringuint32pair   color_table[] =
 {
    { "aliceblue",            0xf0f8ffff },
@@ -221,13 +223,31 @@ static struct mulle_cstringuint32pair   color_table[] =
 uint32_t  mulle_colorname_to_uint32( char *name)
 {
    struct mulle_cstringuint32pair   *pair;
+   char                             buf[ 32];
+   char                             *dst;
+   char                             *src;
+   int                              c;
 
    if( ! name)
       return( 0x00000000);
 
+   if( strlen( name) >= sizeof( buf)) // strlen( "lightgoldenrodyellow") == 21
+      return( 0x00000000);
+
+   dst = buf;
+   src = name;
+   do
+   {
+      c = tolower( *src++);
+      if( c == ' '  || c == '-')
+         continue;
+      *dst++ = c;
+   }
+   while( c);
+
    pair = mulle_cstringuint32pair_bsearch( color_table,
                                            sizeof( color_table) / sizeof( color_table[ 0]),
-                                           name);
+                                           buf);
    if( ! pair)
       return( 0x00000000);
    return( pair->value);
