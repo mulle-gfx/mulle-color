@@ -73,6 +73,11 @@ static inline CGHexColor   CGHexColorMakeRGBA( float r, float g, float b, float 
            ((uint32_t) (0xFF * a)));
 }
 
+static inline CGHexColor   CGHexColorMakeRGBAComponents( float rgba[ 4])
+{
+   return( CGHexColorMakeRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+}
+
 
 static inline CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
 {
@@ -84,6 +89,12 @@ static inline CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
    return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
 }
 
+static inline CGColor   CGColorMakeRGBAComponents( float rgba[ 4])
+{
+   return( CGColorMakeRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+}
+
+
 
 static inline CGColor   CGColorMakeRGB( float r, float g, float b)
 {
@@ -93,6 +104,12 @@ static inline CGColor   CGColorMakeRGB( float r, float g, float b)
 
    return( (CGColor) { .r = r, .g = g, .b = b, .a = 1.0f });
 }
+
+static inline CGColor   CGColorMakeRGBComponents( float rgb[ 3])
+{
+   return( CGColorMakeRGB( rgb[ 0], rgb[ 1], rgb[ 2]));
+}
+
 
 
 
@@ -140,6 +157,11 @@ static inline CGColor   CGColorMakeMonochromeOpaque( float gray)
 // here alpha is not like nvg 0-255 but 0-1
 CGColor  CGColorMakeHSLA(float h, float s, float l, float a);
 
+static inline CGColor   CGColorMakeHSLAComponents( float hsla[ 4])
+{
+   return( CGColorMakeHSLA( hsla[ 0], hsla[ 1], hsla[ 2], hsla[ 3]));
+}
+
 // Returns color value specified by hue, saturation and lightness.
 // HSL values are all in range [0..1], alpha will be set to 1.0.
 static inline CGColor   CGColorMakeHSL( float h, float s, float l)
@@ -151,26 +173,55 @@ static inline CGColor   CGColorMakeHSL( float h, float s, float l)
    return( CGColorMakeHSLA( h, s, l, 1.0));
 }
 
+static inline CGColor   CGColorMakeHSLComponents( float hsl[ 3])
+{
+   return( CGColorMakeHSL( hsl[ 0], hsl[ 1], hsl[ 2]));
+}
+
 
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
 CGColor   CGColorMakeHSVA( float h, float s, float v, float a);
 
-// HSL values are all in range [0..1], alpha will be set to 1.0.
-static inline CGColor
-   CGColorMakeHSV( float h, float s, float l)
+static inline CGColor   CGColorMakeHSVAComponents( float hsva[ 4])
 {
-   return( CGColorMakeHSVA( h, s, l, 1.0));
+   return( CGColorMakeHSVA( hsva[ 0], hsva[ 1], hsva[ 2], hsva[ 3]));
 }
+
+
+// HSL values are all in range [0..1], alpha will be set to 1.0.
+static inline CGColor   CGColorMakeHSV( float h, float s, float v)
+{
+   return( CGColorMakeHSVA( h, s, v, 1.0));
+}
+
+
+static inline CGColor   CGColorMakeHSVComponents( float hsv[ 3])
+{
+   return( CGColorMakeHSV( hsv[ 0], hsv[ 1], hsv[ 2]));
+}
+
 
 // float values are clamped down
 CGColor   CGColorMakeHSBA( float h, float s, float l, float a);
+
+
+static inline CGColor   CGColorMakeHSBAComponents( float hsba[ 4])
+{
+   return( CGColorMakeHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
+}
 
 
 static inline CGColor   CGColorMakeHSB( float h, float s, float l)
 {
    return( CGColorMakeHSBA( h, s, l, 1.0));
 }
+
+static inline CGColor   CGColorMakeHSBComponents( float hsb[ 3])
+{
+   return( CGColorMakeHSB( hsb[ 0], hsb[ 1], hsb[ 2]));
+}
+
 
 
 static inline CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
@@ -184,6 +235,12 @@ static inline CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
 static inline CGColor   CGColorMakeRandomOpaque( void)
 {
    return( CGColorMakeRandom( 0xFF, 0xFFFFFF00));
+}
+
+
+static inline CGColor   CGColorMakeRandomHueOpaque( void)
+{
+   return( CGColorMakeHSV( rand() / (double) RAND_MAX, 1.0, 1.0));
 }
 
 
@@ -274,21 +331,36 @@ static inline CGColor   CGColorByInvertingRGBA( CGColor color)
 }
 
 
+//
+// TODO: explain why this is / 65536 and not / 32676
+//  I think I stole this code with / 32767, but it makes no sense to me now
+//
+static inline int   CGAlphaIsTransparentWithBitDepth( float a, unsigned int depth)
+{
+   return( a < 0.5 / (1LL << depth));  // (((1LL << depth) / 2) - 1));
+}
+
+static inline int   CGAlphaIsOpaqueWithBitDepth( float a, unsigned int depth)
+{
+   return( a >= 1.0 - 0.5 / (1LL << depth)); //  (((1LL << depth) / 2) - 1));
+}
+
+
 static inline int   CGAlphaIsTransparent( float a)
 {
-   return( a < 0.5 / 32767.0);  // assume rounding up and 16 bit color depth
+   return( CGAlphaIsTransparentWithBitDepth( a, 16));
 }
 
 
 static inline int   CGAlphaIsOpaque( float a)
 {
-   return( a >= 1.0 - 0.5 / 32767.0);  // assume rounding up and 16 bit color depth
+   return( CGAlphaIsOpaqueWithBitDepth( a, 16));  // assume rounding up and 16 bit color depth
 }
 
 
 static inline int   CGColorIsTransparent( CGColor color)
 {
-   return( CGAlphaIsTransparent( color.a));  // assume rounding up and 16 bit color depth
+   return( CGAlphaIsTransparent( color.a));
 }
 
 
@@ -395,7 +467,7 @@ static inline CGColor   CGColorMakeLightBlue( void)            { return( CGColor
 static inline CGColor   CGColorMakeLightCoral( void)           { return( CGColorMakeWithHexColor( 0xf08080ff)); }
 static inline CGColor   CGColorMakeLightCyan( void)            { return( CGColorMakeWithHexColor( 0xe0ffffff)); }
 static inline CGColor   CGColorMakeLightGoldenrodYellow( void) { return( CGColorMakeWithHexColor( 0xfafad2ff)); }
-static inline CGColor   CGColorMakeLightGrey( void)            { return( CGColorMakeWithHexColor( 0xd3d3d3ff)); }
+static inline CGColor   CGColorMakeLightGray( void)            { return( CGColorMakeWithHexColor( 0xd3d3d3ff)); }
 static inline CGColor   CGColorMakeLightGreen( void)           { return( CGColorMakeWithHexColor( 0x90ee90ff)); }
 static inline CGColor   CGColorMakeLightPink( void)            { return( CGColorMakeWithHexColor( 0xffb6c1ff)); }
 static inline CGColor   CGColorMakeLightSalmon( void)          { return( CGColorMakeWithHexColor( 0xffa07aff)); }
@@ -470,3 +542,209 @@ static inline CGColor   CGColorMakeWhiteSmoke( void)           { return( CGColor
 static inline CGColor   CGColorMakeYellow( void)               { return( CGColorMakeWithHexColor( 0xffff00ff)); }
 static inline CGColor   CGColorMakeYellowGreen( void)          { return( CGColorMakeWithHexColor( 0x9acd32FF)); }
 
+static inline CGColor   CGColorMakeTransparent( void)          { return( CGColorMakeWithHexColor( 0x00000000)); }
+
+// TODO: Crayon ColorNamesm?
+// 
+// Carnation Pink 	#FFAACC 
+// Cerulean 	      #1DACD6 
+// Dandelion 	      #FED85D
+// Scarlet        	#FC2847 
+// YellowOrange 	   #FFAE42 
+// Sizzling Red 	Red Salsa 	Tart Orange 	Orange Soda
+// #FF3855 	#FD3A4A 	#FB4D46 	#FA5B3D
+// Bright Yellow 	Yellow Sunshine 	Slimy Green 	Green Lizard
+// #FFAA1D 	#FFF700 	#299617 	#A7F432
+// Denim Blue 	Blue Jeans 	Plump Purple 	Purple Plum
+// #2243B6 	#5DADEC 	#5946B2 	#9C51B6
+// Sweet Brown 	Brown Sugar 	Eerie Black 	Black Shadows
+// #A83731 	#AF6E4D 	#1B1B1B 	#BFAFB2 
+// Mango Tango 	#E77200 
+// Robin's Egg Blue 	#00CCCC 
+// Violet Red 	#F7468A
+// Tickle Me Pink 	#FC80A5  
+// Red Orange 	#FF681F 
+// Chestnut 	#B94E48 
+// Tan 	#D99A6C 
+// Antique Gray 	#9F9F9F
+// Apple Orchard 	#BF3F3F
+// Berry Parfait 	#A43482
+// Black Pearl 	#3A3A3A
+// Bubble Gum 	#DF9ACA
+// Butternut Squash 	#E74F00
+// Caribbean Sea 	#67CD95
+// Cloudy Sky 	#548CD0
+// Hot Cocoa 	#8F482F
+// Iridescent Indigo 	#3C32CD
+// Lavender Silk 	#6B4D82
+// Leafy Canopy 	#94DDCB
+// Liquid Gold 	#FFD966
+// Mango Purée 	#FF6137
+// Moonlit Pond 	#4F2CD0
+// Ocean Foam 	#62C9D3
+// Orange Peel 	#FF8021
+// Pesto 	#5F7B4A
+// Pink Luster 	#FFB2E7
+// Red Satin 	#9F3434
+// Sea Glass 	#C4EA7F
+// Shooting Star 	#FFFF65
+// Snow Drift 	#F3F3F3
+// Sunset Shimmer 	#F79015 
+
+// static initializers can't deal with inline calls yet (need constexpr) for that
+// so define some helpfule macros
+#define CGColorDataWithHexColor( hex)          \
+{                                              \
+   (((uint32_t) (hex) >> 24) & 0xFF) / 255.0f, \
+   (((uint32_t) (hex) >> 16) & 0xFF) / 255.0f, \
+   (((uint32_t) (hex) >> 8)  & 0xFF) / 255.0f, \
+   (((uint32_t) (hex) >> 0)  & 0xFF) / 255.0f  \
+}
+
+#define CGColorDataWithRGBA( r, g, b, a)        { r, g, b, a }
+#define CGColorDataWithRGBAComponents( rgba)    { (rgba)[ 0], (rgba)[ 1], (rgba)[ 2], (rgba)[ 3] }
+
+
+#define CGColorDataAliceBlue            CGColorDataWithHexColor( 0xf0f8ffff)
+#define CGColorDataAntiqueWhite         CGColorDataWithHexColor( 0xfaebd7ff)
+#define CGColorDataAqua                 CGColorDataWithHexColor( 0x00ffffff)
+#define CGColorDataAquamarine           CGColorDataWithHexColor( 0x7fffd4ff)
+#define CGColorDataAzure                CGColorDataWithHexColor( 0xf0ffffff)
+#define CGColorDataBeige                CGColorDataWithHexColor( 0xf5f5dcff)
+#define CGColorDataBisque               CGColorDataWithHexColor( 0xffe4c4ff)
+#define CGColorDataBlack                CGColorDataWithHexColor( 0x000000ff)
+#define CGColorDataBlanchedAlmond       CGColorDataWithHexColor( 0xffebcdff)
+#define CGColorDataBlue                 CGColorDataWithHexColor( 0x0000ffff)
+#define CGColorDataBlueViolet           CGColorDataWithHexColor( 0x8a2be2ff)
+#define CGColorDataBrown                CGColorDataWithHexColor( 0xa52a2aff)
+#define CGColorDataBurlyWood            CGColorDataWithHexColor( 0xdeb887ff)
+#define CGColorDataCadetBlue            CGColorDataWithHexColor( 0x5f9ea0ff)
+#define CGColorDataChartreuse           CGColorDataWithHexColor( 0x7fff00ff)
+#define CGColorDataChocolate            CGColorDataWithHexColor( 0xd2691eff)
+#define CGColorDataCoral                CGColorDataWithHexColor( 0xff7f50ff)
+#define CGColorDataCornflowerBlue       CGColorDataWithHexColor( 0x6495edff)
+#define CGColorDataCornsilk             CGColorDataWithHexColor( 0xfff8dcff)
+#define CGColorDataCrimson              CGColorDataWithHexColor( 0xdc143cff)
+#define CGColorDataCyan                 CGColorDataWithHexColor( 0x00ffffff)
+#define CGColorDataDarkBlue             CGColorDataWithHexColor( 0x00008bff)
+#define CGColorDataDarkCyan             CGColorDataWithHexColor( 0x008b8bff)
+#define CGColorDataDarkGoldenrod        CGColorDataWithHexColor( 0xb8860bff)
+#define CGColorDataDarkGray             CGColorDataWithHexColor( 0xa9a9a9ff)
+#define CGColorDataDarkGreen            CGColorDataWithHexColor( 0x006400ff)
+#define CGColorDataDarkKhaki            CGColorDataWithHexColor( 0xbdb76bff)
+#define CGColorDataDarkMagenta          CGColorDataWithHexColor( 0x8b008bff)
+#define CGColorDataDarkOliveGreen       CGColorDataWithHexColor( 0x556b2fff)
+#define CGColorDataDarkOrange           CGColorDataWithHexColor( 0xff8c00ff)
+#define CGColorDataDarkOrchid           CGColorDataWithHexColor( 0x9932ccff)
+#define CGColorDataDarkRed              CGColorDataWithHexColor( 0x8b0000ff)
+#define CGColorDataDarkSalmon           CGColorDataWithHexColor( 0xe9967aff)
+#define CGColorDataDarkSeaGreen         CGColorDataWithHexColor( 0x8fbc8fff)
+#define CGColorDataDarkSlateBlue        CGColorDataWithHexColor( 0x483d8bff)
+#define CGColorDataDarkSlateGray        CGColorDataWithHexColor( 0x2f4f4fff)
+#define CGColorDataDarkTurquoise        CGColorDataWithHexColor( 0x00ced1ff)
+#define CGColorDataDarkViolet           CGColorDataWithHexColor( 0x9400d3ff)
+#define CGColorDataDeepPink             CGColorDataWithHexColor( 0xff1493ff)
+#define CGColorDataDeepSkyBlue          CGColorDataWithHexColor( 0x00bfffff)
+#define CGColorDataDimGray              CGColorDataWithHexColor( 0x696969ff)
+#define CGColorDataDodgerBlue           CGColorDataWithHexColor( 0x1e90ffff)
+#define CGColorDataFirebrick            CGColorDataWithHexColor( 0xb22222ff)
+#define CGColorDataFloralWhite          CGColorDataWithHexColor( 0xfffaf0ff)
+#define CGColorDataForestGreen          CGColorDataWithHexColor( 0x228b22ff)
+#define CGColorDataFuchsia              CGColorDataWithHexColor( 0xff00ffff)
+#define CGColorDataGainsboro            CGColorDataWithHexColor( 0xdcdcdcff)
+#define CGColorDataGhostWhite           CGColorDataWithHexColor( 0xf8f8ffff)
+#define CGColorDataGold                 CGColorDataWithHexColor( 0xffd700ff)
+#define CGColorDataGoldenrod            CGColorDataWithHexColor( 0xdaa520ff)
+#define CGColorDataGray                 CGColorDataWithHexColor( 0x808080ff)
+#define CGColorDataGreen                CGColorDataWithHexColor( 0x008000ff)
+#define CGColorDataGreenYellow          CGColorDataWithHexColor( 0xadff2fff)
+#define CGColorDataHoneydew             CGColorDataWithHexColor( 0xf0fff0ff)
+#define CGColorDataHotPink              CGColorDataWithHexColor( 0xff69b4ff)
+#define CGColorDataIndianRed            CGColorDataWithHexColor( 0xcd5c5cff)
+#define CGColorDataIndigo               CGColorDataWithHexColor( 0x4b0082ff)
+#define CGColorDataIvory                CGColorDataWithHexColor( 0xfffff0ff)
+#define CGColorDataKhaki                CGColorDataWithHexColor( 0xf0e68cff)
+#define CGColorDataLavender             CGColorDataWithHexColor( 0xe6e6faff)
+#define CGColorDataLavenderBlush        CGColorDataWithHexColor( 0xfff0f5ff)
+#define CGColorDataLawnGreen            CGColorDataWithHexColor( 0x7cfc00ff)
+#define CGColorDataLemonChiffon         CGColorDataWithHexColor( 0xfffacdff)
+#define CGColorDataLightBlue            CGColorDataWithHexColor( 0xadd8e6ff)
+#define CGColorDataLightCoral           CGColorDataWithHexColor( 0xf08080ff)
+#define CGColorDataLightCyan            CGColorDataWithHexColor( 0xe0ffffff)
+#define CGColorDataLightGoldenrodYellow CGColorDataWithHexColor( 0xfafad2ff)
+#define CGColorDataLightGray            CGColorDataWithHexColor( 0xd3d3d3ff)
+#define CGColorDataLightGreen           CGColorDataWithHexColor( 0x90ee90ff)
+#define CGColorDataLightPink            CGColorDataWithHexColor( 0xffb6c1ff)
+#define CGColorDataLightSalmon          CGColorDataWithHexColor( 0xffa07aff)
+#define CGColorDataLightSeaGreen        CGColorDataWithHexColor( 0x20b2aaff)
+#define CGColorDataLightSkyBlue         CGColorDataWithHexColor( 0x87cefaff)
+#define CGColorDataLightSlateGray       CGColorDataWithHexColor( 0x778899ff)
+#define CGColorDataLightSteelBlue       CGColorDataWithHexColor( 0xb0c4deff)
+#define CGColorDataLightYellow          CGColorDataWithHexColor( 0xffffe0ff)
+#define CGColorDataLime                 CGColorDataWithHexColor( 0x00ff00ff)
+#define CGColorDataLimeGreen            CGColorDataWithHexColor( 0x32cd32ff)
+#define CGColorDataLinen                CGColorDataWithHexColor( 0xfaf0e6ff)
+#define CGColorDataMagenta              CGColorDataWithHexColor( 0xff00ffff)
+#define CGColorDataMaroon               CGColorDataWithHexColor( 0x800000ff)
+#define CGColorDataMediumAquamarine     CGColorDataWithHexColor( 0x66cdaaff)
+#define CGColorDataMediumBlue           CGColorDataWithHexColor( 0x0000cdff)
+#define CGColorDataMediumOrchid         CGColorDataWithHexColor( 0xba55d3ff)
+#define CGColorDataMediumPurple         CGColorDataWithHexColor( 0x9370d8ff)
+#define CGColorDataMediumSeaGreen       CGColorDataWithHexColor( 0x3cb371ff)
+#define CGColorDataMediumSlateBlue      CGColorDataWithHexColor( 0x7b68eeff)
+#define CGColorDataMediumSpringGreen    CGColorDataWithHexColor( 0x00fa9aff)
+#define CGColorDataMediumTurquoise      CGColorDataWithHexColor( 0x48d1ccff)
+#define CGColorDataMediumVioletred      CGColorDataWithHexColor( 0xc71585ff)
+#define CGColorDataMidnightBlue         CGColorDataWithHexColor( 0x191970ff)
+#define CGColorDataMintCream            CGColorDataWithHexColor( 0xf5fffaff)
+#define CGColorDataMistyRose            CGColorDataWithHexColor( 0xffe4e1ff)
+#define CGColorDataMoccasin             CGColorDataWithHexColor( 0xffe4b5ff)
+#define CGColorDataNavajoWhite          CGColorDataWithHexColor( 0xffdeadff)
+#define CGColorDataNavy                 CGColorDataWithHexColor( 0x000080ff)
+#define CGColorDataOldLace              CGColorDataWithHexColor( 0xfdf5e6ff)
+#define CGColorDataOlive                CGColorDataWithHexColor( 0x808000ff)
+#define CGColorDataOliveDrab            CGColorDataWithHexColor( 0x6b8e23ff)
+#define CGColorDataOrange               CGColorDataWithHexColor( 0xffa500ff)
+#define CGColorDataOrangeRed            CGColorDataWithHexColor( 0xff4500ff)
+#define CGColorDataOrchid               CGColorDataWithHexColor( 0xda70d6ff)
+#define CGColorDataPaleGoldenrod        CGColorDataWithHexColor( 0xeee8aaff)
+#define CGColorDataPaleGreen            CGColorDataWithHexColor( 0x98fb98ff)
+#define CGColorDataPaleTurquoise        CGColorDataWithHexColor( 0xafeeeeff)
+#define CGColorDataPaleVioletRed        CGColorDataWithHexColor( 0xd87093ff)
+#define CGColorDataPapayaWhip           CGColorDataWithHexColor( 0xffefd5ff)
+#define CGColorDataPeachPuff            CGColorDataWithHexColor( 0xffdab9ff)
+#define CGColorDataPeru                 CGColorDataWithHexColor( 0xcd853fff)
+#define CGColorDataPink                 CGColorDataWithHexColor( 0xffc0cbff)
+#define CGColorDataPlum                 CGColorDataWithHexColor( 0xdda0ddff)
+#define CGColorDataPowderBlue           CGColorDataWithHexColor( 0xb0e0e6ff)
+#define CGColorDataPurple               CGColorDataWithHexColor( 0x800080ff)
+#define CGColorDataRebeccaPurple        CGColorDataWithHexColor( 0x663399ff)
+#define CGColorDataRed                  CGColorDataWithHexColor( 0xff0000ff)
+#define CGColorDataRosyBrown            CGColorDataWithHexColor( 0xbc8f8fff)
+#define CGColorDataRoyalBlue            CGColorDataWithHexColor( 0x4169e1ff)
+#define CGColorDataSaddleBrown          CGColorDataWithHexColor( 0x8b4513ff)
+#define CGColorDataSalmon               CGColorDataWithHexColor( 0xfa8072ff)
+#define CGColorDataSandyBrown           CGColorDataWithHexColor( 0xf4a460ff)
+#define CGColorDataSeaGreen             CGColorDataWithHexColor( 0x2e8b57ff)
+#define CGColorDataSeashell             CGColorDataWithHexColor( 0xfff5eeff)
+#define CGColorDataSienna               CGColorDataWithHexColor( 0xa0522dff)
+#define CGColorDataSilver               CGColorDataWithHexColor( 0xc0c0c0ff)
+#define CGColorDataSkyBlue              CGColorDataWithHexColor( 0x87ceebff)
+#define CGColorDataSlateBlue            CGColorDataWithHexColor( 0x6a5acdff)
+#define CGColorDataSlateGray            CGColorDataWithHexColor( 0x708090ff)
+#define CGColorDataSnow                 CGColorDataWithHexColor( 0xfffafaff)
+#define CGColorDataSpringGreen          CGColorDataWithHexColor( 0x00ff7fff)
+#define CGColorDataSteelBlue            CGColorDataWithHexColor( 0x4682b4ff)
+#define CGColorDataTan                  CGColorDataWithHexColor( 0xd2b48cff)
+#define CGColorDataTeal                 CGColorDataWithHexColor( 0x008080ff)
+#define CGColorDataThistle              CGColorDataWithHexColor( 0xd8bfd8ff)
+#define CGColorDataTomato               CGColorDataWithHexColor( 0xff6347ff)
+#define CGColorDataTurquoise            CGColorDataWithHexColor( 0x40e0d0ff)
+#define CGColorDataViolet               CGColorDataWithHexColor( 0xee82eeff)
+#define CGColorDataWheat                CGColorDataWithHexColor( 0xf5deb3ff)
+#define CGColorDataWhite                CGColorDataWithHexColor( 0xffffffff)
+#define CGColorDataWhiteSmoke           CGColorDataWithHexColor( 0xf5f5f5ff)
+#define CGColorDataYellow               CGColorDataWithHexColor( 0xffff00ff)
+#define CGColorDataYellowGreen          CGColorDataWithHexColor( 0x9acd32FF)
+
+#define CGColorDataTransparent          CGColorDataWithHexColor( 0x00000000)

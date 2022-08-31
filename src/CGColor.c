@@ -585,15 +585,15 @@ CGColor   CGColorMakeWithUTF8String( char *string)
 //
 // Stolen from nanovg.
 //
-static float   cg__modf(float a, float b)
+static inline float   cg__modf(float a, float b)
 {
    return fmodf(a, b);
 }
 
 
-static float   cg__clampf(float a, float mn, float mx)
+static inline float   cg__clampf(float a)
 {
-   return a < mn ? mn : (a > mx ? mx : a);
+   return a < 0.0f ? 0.0f : (a > 1.0f ? 1.0f : a);
 }
 
 
@@ -620,14 +620,14 @@ CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
    if (h < 0.0f)
       h += 1.0f;
 
-   s  = cg__clampf( s, 0.0f, 1.0f);
-   l  = cg__clampf( l, 0.0f, 1.0f);
+   s  = cg__clampf( s);
+   l  = cg__clampf( l);
    m2 = l <= 0.5f ? (l * (1 + s)) : (l + s - l * s);
    m1 = 2 * l - m2;
 
-   c.r = cg__clampf( cg__hue( h + 1.0f/3.0f, m1, m2), 0.0f, 1.0f);
-   c.g = cg__clampf( cg__hue( h, m1, m2), 0.0f, 1.0f);
-   c.b = cg__clampf( cg__hue( h - 1.0f/3.0f, m1, m2), 0.0f, 1.0f);
+   c.r = cg__clampf( cg__hue( h + 1.0f/3.0f, m1, m2));
+   c.g = cg__clampf( cg__hue( h, m1, m2));
+   c.b = cg__clampf( cg__hue( h - 1.0f/3.0f, m1, m2));
    c.a = a;
 
    return c;
@@ -676,7 +676,7 @@ CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
 
 
 // https://stackoverflow.com/questions/17242144/javascript-convert-hsb-hsv-color-to-rgb-accurately/54024653#54024653
-void  CGColorGetHSVAComponents( CGColor color, float *components)
+void  CGColorGetHSVAComponents( CGColor color, float components[ 4])
 {
    double   r;
    double   g;
@@ -727,9 +727,9 @@ void  CGColorGetHSVAComponents( CGColor color, float *components)
 CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
 {
    h = cg__modf( h, 1.0);
-   s = cg__clampf( s, 0.0f, 1.0f);
-   l = cg__clampf( l, 0.0f, 1.0f);
-   CGColorMakeHSVA( h, s, l, a);
+   s = cg__clampf( s);
+   l = cg__clampf( l);
+   return( CGColorMakeHSVA( h, s, l, a));
 }
 
 
@@ -744,9 +744,9 @@ CGColor   CGColorMakeMonochrome( float gray, float alpha)
 
    assert( gray >= 0.0 && gray <= 1.0);
 
-   r = cg__clampf( gray / 0.2125f, 0.0, 1.0);
-   g = cg__clampf( gray / 0.7154f, 0.0, 1.0);
-   b = cg__clampf( gray / 0.0721f, 0.0, 1.0);
+   r = cg__clampf( gray / 0.2125f);
+   g = cg__clampf( gray / 0.7154f);
+   b = cg__clampf( gray / 0.0721f);
 
    return( CGColorMakeRGBA( r, g, b, alpha));
 }
@@ -763,7 +763,7 @@ CGColor   CGColorMakeMonochrome( float gray, float alpha)
  * @param   Number  b       The blue color value
  * @return  Array           The HSL representation
  */
-void  CGColorGetHSLAComponents( CGColor color, float *components)
+void  CGColorGetHSLAComponents( CGColor color, float components[ 4])
 {
    double max;
    double min;
@@ -820,8 +820,16 @@ CGColor   CGColorMakeDimmedColor( CGColor color, float value)
    float   hsba[ 4];
 
    CGColorGetHSBAComponents( color, hsba);
-   hsba[ 2] -= value;
+   hsba[ 2] = cg__clampf( hsba[ 2] - value);
    return( CGColorMakeHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
 }
 
 
+
+// Steal target:
+// Terminal colors from tmux
+//
+// https://github.com/tmux/tmux/blob/dae2868d1227b95fd076fb4a5efa6256c7245943/colour.c
+//
+// Might be sweet for colorization of log output
+//

@@ -33,7 +33,7 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    for( i = 0; i < 6; i++)
       CGRectPartitionHorizontally( rows[ i], 4.0, 10, grid[ i]);
 
-   model = (long) ([context renderStartTime] / 2) % 3;
+   model = (long) ([context numberOfFrames] / 30) % 3;
 
    vg = CGContextGetNVGContext( context);
    for( y = 0; y < 6; y++)

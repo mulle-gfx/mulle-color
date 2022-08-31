@@ -12,4 +12,7 @@ endif()
 #
 set( SOURCES
 src/main-colors.m
+src/main-hsb.m
+src/main-hsl.m
+src/main-hsv.m
 )
