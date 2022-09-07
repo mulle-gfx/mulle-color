@@ -11,7 +11,12 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/main-colornames-gray.m
+src/main-colornames.m
+src/main-colornames-sorted.m
 src/main-colors.m
+src/main-colorsort.m
+src/main-hardcoded-colors.m
 src/main-hsb.m
 src/main-hsl.m
 src/main-hsv.m

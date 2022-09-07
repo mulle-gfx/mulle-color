@@ -44,20 +44,20 @@ static void   drawStuff( CALayer *layer, CGContext *context)
       {
          case RGB :
             name = "RGB";
-            from = CGColorMakeRGB( 1.0 - x / 9.0, y / 6.0f, x / 9.0);
-            to   = CGColorMakeRGB( y / 6.0f, x / 9.0, 1.0 - x / 9.0);
+            from = CGColorMakeWithRGB( 1.0 - x / 9.0, y / 6.0f, x / 9.0);
+            to   = CGColorMakeWithRGB( y / 6.0f, x / 9.0, 1.0 - x / 9.0);
             break;
 
          case HSL :
             name = "HSL";
-            from = CGColorMakeHSL( x / 9.0, y / 6.0f, 1.0);
-            to   = CGColorMakeHSL( x / 9.0, 1.0, y / 6.0f);
+            from = CGColorMakeWithHSL( x / 9.0, y / 6.0f, 1.0);
+            to   = CGColorMakeWithHSL( x / 9.0, 1.0, y / 6.0f);
             break;
 
          case HSV :
             name = "HSV";
-            from = CGColorMakeHSV( x / 9.0, y / 6.0f, 1.0);
-            to   = CGColorMakeHSV( x / 9.0, 1.0, y / 6.0f);
+            from = CGColorMakeWithHSV( x / 9.0, y / 6.0f, 1.0);
+            to   = CGColorMakeWithHSV( x / 9.0, 1.0, y / 6.0f);
          }
          rect = grid[ y][ x];
 

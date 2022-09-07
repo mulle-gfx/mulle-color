@@ -143,8 +143,8 @@ static struct mulle_cstringuint32pair   color_table[] =
    { "lightcoral",           0xf08080ff },
    { "lightcyan",            0xe0ffffff },
    { "lightgoldenrodyellow", 0xfafad2ff },
-   { "lightgrey",            0xd3d3d3ff },
    { "lightgreen",           0x90ee90ff },
+   { "lightgrey",            0xd3d3d3ff },
    { "lightpink",            0xffb6c1ff },
    { "lightsalmon",          0xffa07aff },
    { "lightseagreen",        0x20b2aaff },
@@ -219,6 +219,61 @@ static struct mulle_cstringuint32pair   color_table[] =
    { "yellowgreen",          0x9acd32FF }
 };
 
+#define n_color_table   (sizeof( color_table) / sizeof( color_table[ 0]))
+
+
+unsigned int   CGColorGetCommonNames( unsigned int n, char **s)
+{
+   unsigned int   i;
+
+   if( ! s)
+      return( n_color_table);
+
+   if( n > n_color_table)
+      n = n_color_table;
+   for( i = 0; i < n; i++)
+      s[ i] = color_table[ i].name;
+
+   return( n);
+}
+
+
+unsigned int   CGColorGetCommonColors( unsigned int n, CGColor *s)
+{
+   unsigned int   i;
+
+   if( ! s)
+      return( n_color_table);
+
+   if( n > n_color_table)
+      n = n_color_table;
+   for( i = 0; i < n; i++)
+      s[ i] = CGColorMakeWithHexColor( color_table[ i].value);
+
+   return( n);
+}
+
+
+
+char   *mulle_uint32_to_colorname( uint32_t color)
+{
+   unsigned int   i;
+
+   for( i = 0; i < n_color_table; i++)
+      if( color_table[ i].value == color)
+         return( color_table[ i].name);
+   return( NULL);
+}
+
+
+char   *CGColorGetCommonName( CGColor color)
+{
+   uint32_t    hexColor;
+
+   hexColor = CGHexColorMakeWithRGBA( color.r, color.g, color.b, 1.0);
+   return( mulle_uint32_to_colorname( hexColor));
+}
+
 
 uint32_t  mulle_colorname_to_uint32( char *name)
 {
@@ -246,7 +301,7 @@ uint32_t  mulle_colorname_to_uint32( char *name)
    while( c);
 
    pair = mulle_cstringuint32pair_bsearch( color_table,
-                                           sizeof( color_table) / sizeof( color_table[ 0]),
+                                           n_color_table,
                                            buf);
    if( ! pair)
       return( 0x00000000);
@@ -530,7 +585,7 @@ CGColor   CGColorMakeWithUTF8String( char *string)
       default :
          return( CGColorMakeWithHexColor( 0));
       }
-      return( CGColorMakeRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+      return( CGColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
    }
 
    // look for rgb/rgba
@@ -546,7 +601,7 @@ CGColor   CGColorMakeWithUTF8String( char *string)
             if( decode_rgba_array( &string[ i], rgbaf, i))
                return( CGColorMakeWithHexColor( 0));
 
-            return( CGColorMakeRGBA( rgbaf[ 0] / 255.0,
+            return( CGColorMakeWithRGBA( rgbaf[ 0] / 255.0,
                               rgbaf[ 1] / 255.0,
                               rgbaf[ 2] / 255.0,
                               rgbaf[ 3]));
@@ -569,17 +624,13 @@ CGColor   CGColorMakeWithUTF8String( char *string)
             hslaf[ 0] /= 360.0;
             hslaf[ 1] /= 100.0;
             hslaf[ 2] /= 100.0;
-            return( CGColorMakeHSLA(hslaf[0],
-                            hslaf[1],
-                            hslaf[2],
-                            hslaf[3]));
+            return( CGColorMakeWithHSLAComponents( hslaf));
          }
       }
    }
    color = mulle_colorname_to_uint32( string);
    return( CGColorMakeWithHexColor( color));
 }
-
 
 
 //
@@ -611,10 +662,15 @@ static float   cg__hue(float h, float m1, float m2)
 }
 
 
-CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
+CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
 {
    float            m1, m2;
    CGColor   c;
+
+   assert( h >= 0.0 && h <= 1.0);
+   assert( s >= 0.0 && s <= 1.0);
+   assert( l >= 0.0 && l <= 1.0);
+   assert( a >= 0.0 && a <= 1.0);
 
    h = cg__modf(h, 1.0f);
    if (h < 0.0f)
@@ -636,7 +692,7 @@ CGColor  CGColorMakeHSLA(float h, float s, float l, float a)
 //
 // https://stackoverflow.com/questions/17242144/javascript-convert-hsb-hsv-color-to-rgb-accurately/54024653#54024653
 //
-CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
+CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a)
 {
    double   r;
    double   g;
@@ -671,7 +727,7 @@ CGColor   CGColorMakeHSVA( float h, float s, float v, float a)
    case 5: r = v; g = p; b = q; break;
    }
 
-   return( CGColorMakeRGBA( r, g, b, a));
+   return( CGColorMakeWithRGBA( r, g, b, a));
 }
 
 
@@ -724,31 +780,12 @@ void  CGColorGetHSVAComponents( CGColor color, float components[ 4])
 
 
 // TODO: check this
-CGColor   CGColorMakeHSBA( float h, float s, float l, float a)
+CGColor   CGColorMakeWithHSBA( float h, float s, float l, float a)
 {
    h = cg__modf( h, 1.0);
    s = cg__clampf( s);
    l = cg__clampf( l);
-   return( CGColorMakeHSVA( h, s, l, a));
-}
-
-
-// MEMO: NOT called "with" because we are making a gray color
-// https://stackoverflow.com/questions/687261/converting-rgb-to-grayscale-intensity
-// Not super sure about this though..
-CGColor   CGColorMakeMonochrome( float gray, float alpha)
-{
-   float   r;
-   float   g;
-   float   b;
-
-   assert( gray >= 0.0 && gray <= 1.0);
-
-   r = cg__clampf( gray / 0.2125f);
-   g = cg__clampf( gray / 0.7154f);
-   b = cg__clampf( gray / 0.0721f);
-
-   return( CGColorMakeRGBA( r, g, b, alpha));
+   return( CGColorMakeWithHSVA( h, s, l, a));
 }
 
 
@@ -815,16 +852,142 @@ void  CGColorGetHSLAComponents( CGColor color, float components[ 4])
 }
 
 
-CGColor   CGColorMakeDimmedColor( CGColor color, float value)
+CGColor   CGColorByDimming( CGColor color, float value)
 {
    float   hsba[ 4];
 
    CGColorGetHSBAComponents( color, hsba);
    hsba[ 2] = cg__clampf( hsba[ 2] - value);
-   return( CGColorMakeHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
+   return( CGColorMakeWithHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
 }
 
 
+// MEMO: we don't clamp anything here, as we want the values for comparison
+//       only and appreciate the lack of clamping lossyness
+static void   CGColorGetYUVComponents( CGColor color, float components[ 3])
+{
+   // 0,439 + 0,148 + 0,257 = 0,844
+   components[ 0] = ( (0.257 * color.r) + (0.504 * color.g) + (0.098 * color.b)) * color.a;
+   // 0,504 + 0,291 + 0,368 = 1,163
+   components[ 1] = (-(0.148 * color.r) - (0.291 * color.g) + (0.439 * color.b)) * color.a;
+   // 0,098 + 0,439 + 0,071 = 0,608
+   components[ 2] = ( (0.439 * color.r) - (0.368 * color.g) - (0.071 * color.b)) * color.a;
+}
+
+
+static inline float   polarRadius( float x, float y)
+{
+   return( sqrtf( x * x + y * y));
+}
+
+
+// mulle addition:
+static inline float   polarAngle( float x, float y)
+{
+   if( x == 0.0 && y == 0.0)
+      return( 0.0);
+   return( atan2f( y, x));
+}
+
+// sort colors by what ? hue ? luminance ?
+// hue is partly mono-chromatic, partly a mix of red/blue
+//
+// YUW is doing OK, its not good.
+//
+// https://www.alanzucconi.com/2015/09/30/colour-sorting/
+// https://stackoverflow.com/questions/11850105/hue-to-wavelength-mapping#11857601
+// https://stackoverflow.com/questions/1472514/convert-light-frequency-to-rgb
+//
+// 
+int   CGColorCompare( CGColor color, CGColor otherColor)
+{
+   float     yuv[ 3];
+   float     otheryuv[ 3];
+   float     angle;
+   float     otherAngle;
+   float     radius;
+   float     otherRadius;
+   float     diffY;
+   float     diffU;
+   float     diffV;
+   float     crit;
+
+   CGColorGetYUVComponents( color, yuv);   
+   CGColorGetYUVComponents( otherColor, otheryuv);
+#if 1
+
+   // crit = 1.0 / 255;
+   //for( crit = 0.1; crit >= 1.0 / 255; crit /= 2.0)
+   {
+      // luminance
+      diffY = yuv[ 0] - otheryuv[ 0];
+      if( diffY != 0.0)
+         return( diffY < 0 ? -1 : +1);
+
+      diffU = yuv[ 1] - otheryuv[ 1];
+      if( diffU != 0.0)
+         return( diffU < 0 ? -1 : +1);
+
+      diffV = yuv[ 2] - otheryuv[ 2];
+      if( diffV != 0.0)
+         return( diffV < 0 ? -1 : +1);
+   }
+#else
+   // we make a polar point uinto YUW space, and sort on angle and radius
+   // isn't that much better though
+   // (https://en.wikipedia.org/wiki/YUV)
+   radius        = polarRadius( yuv[ 2], yuv[ 1]);
+   otherRadius   = polarRadius( otheryuv[ 2], otheryuv[ 1]);
+   diff = radius - otherRadius;
+   if( diff != 0.0)
+      return( diff < 0 ? -1 : +1);
+
+   angle         = polarAngle( yuv[ 2], yuv[ 1]);
+   otherAngle    = polarAngle( otheryuv[ 2], otheryuv[ 1]);
+   diff = angle - otherAngle;
+   if( diff != 0.0)
+      return( diff < 0 ? -1 : +1);
+#endif
+
+   // fallback just in case
+   return( memcmp( &color, &otherColor, sizeof( CGColor)));
+}
+
+/* doesn't look that good imo
+int   CGColorCompare( CGColor color, CGColor otherColor)
+{
+   float     hsla[ 4];
+   float     otherhsla[ 4];
+   float     angle;
+   float     otherAngle;
+   float     radius;
+   float     otherRadius;
+   float     diff;
+
+   CGColorGetHSLAComponents( color, hsla);   
+   CGColorGetHSLAComponents( otherColor, otherhsla);
+
+   // get alpha
+   hsla[ 2]      *= hsla[ 3];
+   otherhsla[ 2] *= otherhsla[ 3];
+
+   // luminance
+   diff = hsla[ 2] - otherhsla[ 2];
+   if( diff != 0.0)
+      return( diff < 0 ? -1 : +1);
+
+   diff = hsla[ 1] - otherhsla[ 1];
+   if( diff != 0.0)
+      return( diff < 0 ? -1 : +1);
+
+   diff = hsla[ 0] - otherhsla[ 0];
+   if( diff != 0.0)
+      return( diff < 0 ? -1 : +1);
+
+   // fallback just in case
+   return( memcmp( &color, &otherColor, sizeof( CGColor)));
+}
+*/
 
 // Steal target:
 // Terminal colors from tmux

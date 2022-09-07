@@ -12,18 +12,19 @@ should have no problems reducing many of the functions to close to nothing.
 
 #### Color creation
 
-Name                      | Description
---------------------------|-------------------------
-CGColorMakeRGB            | calls CGColorMakeRGBA which alpha 1.0
-CGColorMakeRGBA           | the most basic color construction function
-CGColorMakeGray           | construct a gray scale color
-CGColorMakeGrayOpaque     | specify a gray level, with alpha implicitly 1.0
-CGColorMakeHSLA           |
-CGColorMakeHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
-CGColorMakeHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
-CGColorMakeHSV            |
-CGColorMakeHSB            | This is similiar to HSV, but the color components can "overshoot" the 0.0 to 1.0 range, which can be useful for animation
-CGColorMakeHSBA           | [https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html]()
+Name                          | Description
+------------------------------|-------------------------
+CGColorMake                   | shortcut for CGColorMakeWithRGBA
+CGColorMakeWithRGB            | calls CGColorMakeRGBA which alpha 1.0
+CGColorMakeWithRGBA           | the most basic color construction function
+CGColorMakeWithGray           | construct a gray scale color
+CGColorMakeWithGrayOpaque     | specify a gray level, with alpha implicitly 1.0
+CGColorMakeWithHSLA           |
+CGColorMakeWithHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
+CGColorMakeWithHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
+CGColorMakeWithHSV            |
+CGColorMakeWithHSB            | This is similiar to HSV, but the color components can "overshoot" the 0.0 to 1.0 range, which can be useful for animation
+CGColorMakeWithHSBA           | [https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html]()
 CGColorMakeRandom         | Sometimes useful for debugging
 CGColorMakeRandomOpaque   |
 CGColorMakeWithUTF8String | accepts hex color strings like '#fff' but also common color names like "goldenrod"

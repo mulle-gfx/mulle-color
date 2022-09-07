@@ -34,8 +34,8 @@ static void   drawStuff( CALayer *layer, CGContext *context)
                                        CGRectGetMinY( rect),
                                        CGRectGetMaxX( rect),
                                        CGRectGetMinY( rect),
-                                       CGColorMakeHSBA( (float) x / (COLS - 1), 0.0, (float) y / (ROWS - 1), 1.0),
-                                       CGColorMakeHSBA( (float) x / (COLS - 1), 1.0, (float) y / (ROWS - 1), 1.0));
+                                       CGColorMakeWithHSBA( (float) x / (COLS - 1), 0.0, (float) y / (ROWS - 1), 1.0),
+                                       CGColorMakeWithHSBA( (float) x / (COLS - 1), 1.0, (float) y / (ROWS - 1), 1.0));
          nvgBeginPath( vg);
          nvgRect( vg, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
          nvgFillPaint( vg, paint);

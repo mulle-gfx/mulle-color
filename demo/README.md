@@ -4,6 +4,32 @@
 
 It can be useful, sometimes...
 
+## hsb
+
+A simple demo that displays all colors in the HSB color format.
+
+![hsb screeny](hsb.png)
+
+Source: [main-hsb.m](demo/main-hsb.m)
+
+
+## color-sort
+
+Shows the color sorting algorithm at work. The sort isn't perfect but it's not
+too bad:
+
+![colorsort screeny](colorsort.png)
+
+Source: [main-colorsort.m](demo/main-colorsort.m)
+
+## colornames-sorted
+
+Shows the "known by name" colors in the CGColor sort otder. The sort isn't
+perfect but it's not too bad:
+
+![colornames-sorted screeny](colornames-sorted.png)
+
+Source: [main-colornames-sorted.m](demo/main-colornames-sorted.m)
 
 ## mulle-sde
 

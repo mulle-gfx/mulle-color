@@ -10,7 +10,7 @@
 //
 // this **is** NVGcolor. MulleCG will use NVGcolor and typedef this as CGColor.
 // So this will be transparent to the API user, who can then use
-// CGColorMakeRGBA in drawing calls without casts
+// CGColorMakeWithRGBA in drawing calls without casts
 //
 #ifndef CG_COLOR_DEFINED
 # define CG_COLOR_DEFINED
@@ -59,8 +59,18 @@ typedef uintptr_t        CGHexColor;
 //   return( (NSUInteger) color);
 //}
 
+static inline CGColor   CGColorMake( float r, float g, float b, float a)
+{
+   assert( r >= 0.0 && r <= 1.0);
+   assert( g >= 0.0 && g <= 1.0);
+   assert( b >= 0.0 && b <= 1.0);
+   assert( a >= 0.0 && a <= 1.0);
 
-static inline CGHexColor   CGHexColorMakeRGBA( float r, float g, float b, float a)
+   return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
+}
+
+
+static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
@@ -73,13 +83,13 @@ static inline CGHexColor   CGHexColorMakeRGBA( float r, float g, float b, float 
            ((uint32_t) (0xFF * a)));
 }
 
-static inline CGHexColor   CGHexColorMakeRGBAComponents( float rgba[ 4])
+static inline CGHexColor   CGHexColorMakeWithRGBAComponents( float rgba[ 4])
 {
-   return( CGHexColorMakeRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+   return( CGHexColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
 }
 
 
-static inline CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
+static inline CGColor   CGColorMakeWithRGBA( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
@@ -89,14 +99,13 @@ static inline CGColor   CGColorMakeRGBA( float r, float g, float b, float a)
    return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
 }
 
-static inline CGColor   CGColorMakeRGBAComponents( float rgba[ 4])
+static inline CGColor   CGColorMakeWithRGBAComponents( float rgba[ 4])
 {
-   return( CGColorMakeRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+   return( CGColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
 }
 
 
-
-static inline CGColor   CGColorMakeRGB( float r, float g, float b)
+static inline CGColor   CGColorMakeWithRGB( float r, float g, float b)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
@@ -105,9 +114,10 @@ static inline CGColor   CGColorMakeRGB( float r, float g, float b)
    return( (CGColor) { .r = r, .g = g, .b = b, .a = 1.0f });
 }
 
-static inline CGColor   CGColorMakeRGBComponents( float rgb[ 3])
+
+static inline CGColor   CGColorMakeWithRGBComponents( float rgb[ 3])
 {
-   return( CGColorMakeRGB( rgb[ 0], rgb[ 1], rgb[ 2]));
+   return( CGColorMakeWithRGB( rgb[ 0], rgb[ 1], rgb[ 2]));
 }
 
 
@@ -129,7 +139,7 @@ static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
                                                   unsigned char b,
                                                   unsigned char a)
 {
-   return( CGColorMakeRGBA( r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f));
+   return( CGColorMakeWithRGBA( r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f));
 }
 
 
@@ -143,85 +153,69 @@ static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 }
 
 
-CGColor   CGColorMakeMonochrome( float gray, float alpha);
-
-
-static inline CGColor   CGColorMakeMonochromeOpaque( float gray)
-{
-   assert( gray >= 0.0 && gray <= 1.0);
-
-   return( CGColorMakeMonochrome( gray, 1.0f));
-}
-
-
 // here alpha is not like nvg 0-255 but 0-1
-CGColor  CGColorMakeHSLA(float h, float s, float l, float a);
+CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a);
 
-static inline CGColor   CGColorMakeHSLAComponents( float hsla[ 4])
+static inline CGColor   CGColorMakeWithHSLAComponents( float hsla[ 4])
 {
-   return( CGColorMakeHSLA( hsla[ 0], hsla[ 1], hsla[ 2], hsla[ 3]));
+   return( CGColorMakeWithHSLA( hsla[ 0], hsla[ 1], hsla[ 2], hsla[ 3]));
 }
 
 // Returns color value specified by hue, saturation and lightness.
 // HSL values are all in range [0..1], alpha will be set to 1.0.
-static inline CGColor   CGColorMakeHSL( float h, float s, float l)
+static inline CGColor   CGColorMakeWithHSL( float h, float s, float l)
 {
-   assert( h >= 0.0 && h <= 1.0);
-   assert( s >= 0.0 && s <= 1.0);
-   assert( l >= 0.0 && l <= 1.0);
-
-   return( CGColorMakeHSLA( h, s, l, 1.0));
+   return( CGColorMakeWithHSLA( h, s, l, 1.0));
 }
 
-static inline CGColor   CGColorMakeHSLComponents( float hsl[ 3])
+static inline CGColor   CGColorMakeWithHSLComponents( float hsl[ 3])
 {
-   return( CGColorMakeHSL( hsl[ 0], hsl[ 1], hsl[ 2]));
+   return( CGColorMakeWithHSL( hsl[ 0], hsl[ 1], hsl[ 2]));
 }
 
 
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
-CGColor   CGColorMakeHSVA( float h, float s, float v, float a);
+CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a);
 
-static inline CGColor   CGColorMakeHSVAComponents( float hsva[ 4])
+static inline CGColor   CGColorMakeWithHSVAComponents( float hsva[ 4])
 {
-   return( CGColorMakeHSVA( hsva[ 0], hsva[ 1], hsva[ 2], hsva[ 3]));
+   return( CGColorMakeWithHSVA( hsva[ 0], hsva[ 1], hsva[ 2], hsva[ 3]));
 }
 
 
 // HSL values are all in range [0..1], alpha will be set to 1.0.
-static inline CGColor   CGColorMakeHSV( float h, float s, float v)
+static inline CGColor   CGColorMakeWithHSV( float h, float s, float v)
 {
-   return( CGColorMakeHSVA( h, s, v, 1.0));
+   return( CGColorMakeWithHSVA( h, s, v, 1.0));
 }
 
 
-static inline CGColor   CGColorMakeHSVComponents( float hsv[ 3])
+static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3])
 {
-   return( CGColorMakeHSV( hsv[ 0], hsv[ 1], hsv[ 2]));
+   return( CGColorMakeWithHSV( hsv[ 0], hsv[ 1], hsv[ 2]));
 }
 
 
 // float values are clamped down
-CGColor   CGColorMakeHSBA( float h, float s, float l, float a);
+CGColor   CGColorMakeWithHSBA( float h, float s, float b, float a);
 
 
-static inline CGColor   CGColorMakeHSBAComponents( float hsba[ 4])
+static inline CGColor   CGColorMakeWithHSBAComponents( float hsba[ 4])
 {
-   return( CGColorMakeHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
+   return( CGColorMakeWithHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
 }
 
 
-static inline CGColor   CGColorMakeHSB( float h, float s, float l)
+static inline CGColor   CGColorMakeWithHSB( float h, float s, float b)
 {
-   return( CGColorMakeHSBA( h, s, l, 1.0));
+   return( CGColorMakeWithHSBA( h, s, b, 1.0));
 }
 
-static inline CGColor   CGColorMakeHSBComponents( float hsb[ 3])
+static inline CGColor   CGColorMakeWithHSBComponents( float hsb[ 3])
 {
-   return( CGColorMakeHSB( hsb[ 0], hsb[ 1], hsb[ 2]));
+   return( CGColorMakeWithHSB( hsb[ 0], hsb[ 1], hsb[ 2]));
 }
-
 
 
 static inline CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
@@ -240,7 +234,7 @@ static inline CGColor   CGColorMakeRandomOpaque( void)
 
 static inline CGColor   CGColorMakeRandomHueOpaque( void)
 {
-   return( CGColorMakeHSV( rand() / (double) RAND_MAX, 1.0, 1.0));
+   return( CGColorMakeWithHSV( rand() / (double) RAND_MAX, 1.0, 1.0));
 }
 
 
@@ -250,7 +244,7 @@ static inline int    CGColorGetNumberOfComponents( CGColor color)
 }
 
 
-static inline void   CGColorGetComponents( CGColor color, float *components)
+static inline void   CGColorGetRGBAComponents( CGColor color, float components[ 4])
 {
    components[ 0] = color.r;
    components[ 1] = color.g;
@@ -277,6 +271,19 @@ static inline CGHexColor   CGColorGetHexColor( CGColor color)
          );
 }
 
+
+static inline CGColor   CGColorMakeWithGray( float gray)
+{
+   return( CGColorMakeWithRGBA( gray, gray, gray, 1.0));
+}
+
+
+static inline CGColor   CGColorMakeWithGrayA( float gray, float alpha)
+{
+   return( CGColorMakeWithRGBA( gray, gray, gray, alpha));
+}
+
+
 static inline float   CGColorGetGray( CGColor color)
 {
    return( ( (0.2125f * color.r)
@@ -285,19 +292,32 @@ static inline float   CGColorGetGray( CGColor color)
            ) * color.a);
 }
 
+// this is 'Y' of YUV scaled to 0..1
+// 
+//static inline float   CGColorGetGray( CGColor color)
+//{
+//   float   y;
+//
+//   y   = (0.257f * color.r) + (0.504f * color.g) + (0.098f * color.b);
+//   y  *= (1.0f / (0.257f + 0.504f + 0.098f)); // scale to 1.0
+//   return( y * color.a);                           
+//}
 
-void  CGColorGetHSLAComponents( CGColor color, float *components);
+
+
+
+void  CGColorGetHSLAComponents( CGColor color, float components[ 4]);
 
 // this is the same as HSBA, third parameter is weird brightness :)
 // Lossless back and forth conversion between RGBA and HSBA is not possible.
 // Nanovg only works with RGBA. It's best to keep HSBA separate operate on
 // it and then convert to RGBA for actual drawing.
 //
-void  CGColorGetHSVAComponents( CGColor color, float *components);
+void  CGColorGetHSVAComponents( CGColor color, float components[ 4]);
 
 // HSL values are all in range [0..1], alpha will be set to 255.
 static inline void
-   CGColorGetHSBAComponents( CGColor color, float *components)
+   CGColorGetHSBAComponents( CGColor color, float components[ 4])
 {
    CGColorGetHSVAComponents( color, components);
 }
@@ -311,23 +331,29 @@ static inline float   CGColorGetAlpha( CGColor color)
 //
 // uses HSBA to dim
 //
-CGColor   CGColorMakeDimmedColor( CGColor color, float value);
+CGColor   CGColorByDimming( CGColor color, float value);
 
-static inline CGColor   CGColorMakeBrightenedColor( CGColor color, float value)
+static inline CGColor   CGColorByBrightening( CGColor color, float value)
 {
-   return( CGColorMakeDimmedColor( color, -value));
+   return( CGColorByDimming( color, -value));
 }
 
 
 static inline CGColor   CGColorByInvertingRGB( CGColor color)
 {
-   return( CGColorMakeRGBA( 1.0 - color.r, 1.0 - color.g, 1.0 - color.b, color.a));
+   return( CGColorMakeWithRGBA( 1.0 - color.r, 
+                                1.0 - color.g, 
+                                1.0 - color.b, 
+                                color.a));
 }
 
 
 static inline CGColor   CGColorByInvertingRGBA( CGColor color)
 {
-   return( CGColorMakeRGBA( 1.0 - color.r, 1.0 - color.g, 1.0 - color.b, 1.0 - color.a));
+   return( CGColorMakeWithRGBA( 1.0 - color.r, 
+                                1.0 - color.g, 
+                                1.0 - color.b, 
+                                1.0 - color.a));
 }
 
 
@@ -369,11 +395,13 @@ static inline int   CGColorIsOpaque( CGColor color)
    return( CGAlphaIsOpaque( color.a));
 }
 
+
 static inline CGColor   CGColorByAddingAlpha( CGColor color, float alpha)
 {
    color.a += alpha;
    return( color);
 }
+
 
 static inline CGColor   CGColorBySubtractingAlpha( CGColor color, float alpha)
 {
@@ -396,10 +424,25 @@ static inline int   CGColorEqualToColor( CGColor color, CGColor other)
 }
 
 
+//
+// useful of sorting colors in a somewhat pleasing visual manner
+//
+int   CGColorCompare( CGColor color, CGColor otherColor);
+
+
 CGColor   CGColorMakeWithUTF8String( char *s);
 
+unsigned int   CGColorGetCommonNames( unsigned int n, char **s);
+unsigned int   CGColorGetCommonColors( unsigned int n, CGColor *s);
 
+// will likely return NULL, except if rgb of color matches exactly 
+// a color of the list below
+char   *CGColorGetCommonName( CGColor color);
 
+//
+// fuchsia/magenta and aqua/cyan have the same values, there rest are 
+// unique
+//
 static inline CGColor   CGColorMakeAliceBlue( void)            { return( CGColorMakeWithHexColor( 0xf0f8ffff)); }
 static inline CGColor   CGColorMakeAntiqueWhite( void)         { return( CGColorMakeWithHexColor( 0xfaebd7ff)); }
 static inline CGColor   CGColorMakeAqua( void)                 { return( CGColorMakeWithHexColor( 0x00ffffff)); }

@@ -35,6 +35,18 @@
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #import <MulleUI/MulleUI.h>   // MulleUI
 
+// You can tweak the following #import with these commands.
+// (Use 9CE81354-CC82-4B23-9365-BFCEDF44CB9B instead of MulleUIImage if there are duplicate entries)
+//    remove:             `mulle-sde dependency mark MulleUIImage no-header`
+//    rename:             `mulle-sde dependency|library set MulleUIImage include whatever.h`
+//    reorder:            `mulle-sde dependency move MulleUIImage <up|down>`
+//    toggle #import:     `mulle-sde dependency mark MulleUIImage [no-]import`
+//    toggle public:      `mulle-sde dependency mark MulleUIImage [no-]public`
+//    toggle optional:    `mulle-sde dependency mark MulleUIImage [no-]require`
+//    remove for platform:`mulle-sde dependency mark MulleUIImage no-platform-<uname>`
+//        (use `mulle-sourcetree-to-c --unames` to list known values)
+#import <MulleUIImage/MulleUIImage.h>   // MulleUIImage
+
 #ifdef __has_include
 # if __has_include( "_demo-include.h")
 #  include "_demo-include.h"
