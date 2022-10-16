@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 
-void   print_color( struct CGColor color)
+void   print_color( CGColor color)
 {
    float   components[ 4];
 

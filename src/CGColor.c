@@ -254,7 +254,6 @@ unsigned int   CGColorGetCommonColors( unsigned int n, CGColor *s)
 }
 
 
-
 char   *mulle_uint32_to_colorname( uint32_t color)
 {
    unsigned int   i;

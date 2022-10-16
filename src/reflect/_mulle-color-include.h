@@ -16,25 +16,25 @@
 
 // You can tweak the following #include with these commands.
 // (Use D6EC70DB-6825-42EB-BA12-59FC9D37E6E4 instead of mulle-c11 if there are duplicate entries)
-//    remove:             `mulle-sde dependency mark mulle-c11 no-header`
-//    rename:             `mulle-sde dependency|library set mulle-c11 include whatever.h`
-//    reorder:            `mulle-sde dependency move mulle-c11 <up|down>`
+//    remove #include:: `mulle-sde dependency mark mulle-c11 no-header`
+//    rename:              `mulle-sde dependency|library set mulle-c11 include whatever.h`
+//    reorder:             `mulle-sde dependency move mulle-c11 <up|down>`
 //    toggle #include:    `mulle-sde dependency mark mulle-c11 [no-]import`
-//    toggle public:      `mulle-sde dependency mark mulle-c11 [no-]public`
-//    toggle optional:    `mulle-sde dependency mark mulle-c11 [no-]require`
-//    remove for platform:`mulle-sde dependency mark mulle-c11 no-platform-<uname>`
+//    toggle public:       `mulle-sde dependency mark mulle-c11 [no-]public`
+//    toggle optional:     `mulle-sde dependency mark mulle-c11 [no-]require`
+//    remove for platform: `mulle-sde dependency mark mulle-c11 no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <mulle-c11/mulle-c11.h>   // mulle-c11
 
 // You can tweak the following #include with these commands.
 // (Use 8589C101-0AD9-4E89-BE1D-1E601E7B9599 instead of m if there are duplicate entries)
-//    remove:             `mulle-sde dependency mark m no-header`
-//    rename:             `mulle-sde dependency|library set m include whatever.h`
-//    reorder:            `mulle-sde dependency move m <up|down>`
+//    remove #include:: `mulle-sde dependency mark m no-header`
+//    rename:              `mulle-sde dependency|library set m include whatever.h`
+//    reorder:             `mulle-sde dependency move m <up|down>`
 //    toggle #include:    `mulle-sde dependency mark m [no-]import`
-//    toggle public:      `mulle-sde dependency mark m [no-]public`
-//    toggle optional:    `mulle-sde dependency mark m [no-]require`
-//    remove for platform:`mulle-sde dependency mark m no-platform-<uname>`
+//    toggle public:       `mulle-sde dependency mark m [no-]public`
+//    toggle optional:     `mulle-sde dependency mark m [no-]require`
+//    remove for platform: `mulle-sde dependency mark m no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <math.h>   // m
 

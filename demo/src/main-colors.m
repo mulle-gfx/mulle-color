@@ -88,18 +88,10 @@ static void   drawStuff( CALayer *layer, CGContext *context)
 
 int   main( int argc, char *argv[])
 {
-   UIApplication   *app;
-
-   app = [UIApplication sharedInstance];
-   @autoreleasepool
-   {
-      [app runWindowForDrawCallback:drawStuff
-                         canvasSize:CGSizeMake( 640, 400)
-                         windowSize:CGSizeZero   // CGSizeMake( 200, 400)
-                    titleUTF8String:NULL
-                        frameRateHz:100.0];
-   }
-   [app terminate];
+   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+                                           CGSizeMake( 640, 400),
+                                           NULL, 
+                                           100.0f));
 }
 
 

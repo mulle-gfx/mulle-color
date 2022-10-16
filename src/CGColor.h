@@ -59,14 +59,17 @@ typedef uintptr_t        CGHexColor;
 //   return( (NSUInteger) color);
 //}
 
-static inline CGColor   CGColorMake( float r, float g, float b, float a)
+static inline CGHexColor   CGHexColorMake( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
    assert( g >= 0.0 && g <= 1.0);
    assert( b >= 0.0 && b <= 1.0);
    assert( a >= 0.0 && a <= 1.0);
 
-   return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
+   return( ((uint32_t) (0xFF * r) << 24) |
+           ((uint32_t) (0xFF * g) << 16) |
+           ((uint32_t) (0xFF * b) << 8) |
+           ((uint32_t) (0xFF * a)));
 }
 
 
@@ -83,9 +86,21 @@ static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, fl
            ((uint32_t) (0xFF * a)));
 }
 
+
 static inline CGHexColor   CGHexColorMakeWithRGBAComponents( float rgba[ 4])
 {
    return( CGHexColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
+}
+
+
+static inline CGColor   CGColorMake( float r, float g, float b, float a)
+{
+   assert( r >= 0.0 && r <= 1.0);
+   assert( g >= 0.0 && g <= 1.0);
+   assert( b >= 0.0 && b <= 1.0);
+   assert( a >= 0.0 && a <= 1.0);
+
+   return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
 }
 
 
@@ -99,10 +114,6 @@ static inline CGColor   CGColorMakeWithRGBA( float r, float g, float b, float a)
    return( (CGColor) { .r = r, .g = g, .b = b, .a = a });
 }
 
-static inline CGColor   CGColorMakeWithRGBAComponents( float rgba[ 4])
-{
-   return( CGColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
-}
 
 
 static inline CGColor   CGColorMakeWithRGB( float r, float g, float b)
@@ -115,12 +126,35 @@ static inline CGColor   CGColorMakeWithRGB( float r, float g, float b)
 }
 
 
-static inline CGColor   CGColorMakeWithRGBComponents( float rgb[ 3])
+static inline CGColor   CGColorMakeWithRGBAComponents( float rgba[ 4])
 {
-   return( CGColorMakeWithRGB( rgb[ 0], rgb[ 1], rgb[ 2]));
+   assert( rgba[ 0] >= 0.0 && rgba[ 0] <= 1.0f);
+   assert( rgba[ 1] >= 0.0 && rgba[ 1] <= 1.0f);
+   assert( rgba[ 2] >= 0.0 && rgba[ 2] <= 1.0f);
+   assert( rgba[ 3] >= 0.0 && rgba[ 3] <= 1.0f);
+
+   return( (CGColor) { 
+                       .r = rgba[ 0], 
+                       .g = rgba[ 1], 
+                       .b = rgba[ 2], 
+                       .a = rgba[ 3] 
+                     });   
 }
 
 
+static inline CGColor   CGColorMakeWithRGBComponents( float rgb[ 3])
+{
+   assert( rgb[ 0] >= 0.0 && rgb[ 0] <= 1.0f);
+   assert( rgb[ 1] >= 0.0 && rgb[ 1] <= 1.0f);
+   assert( rgb[ 2] >= 0.0 && rgb[ 2] <= 1.0f);
+
+   return( (CGColor) { 
+                       .r = rgb[ 0], 
+                       .g = rgb[ 1], 
+                       .b = rgb[ 2], 
+                       .a = 1.0f 
+                     });   
+}
 
 
 // NVGColor is a float[ 4] in reality
@@ -139,7 +173,46 @@ static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
                                                   unsigned char b,
                                                   unsigned char a)
 {
-   return( CGColorMakeWithRGBA( r / 255.0f, g / 255.0f, b / 255.0f, a / 255.0f));
+   return( (CGColor) { .r = (float) r / 255.0f, 
+                       .g = (float) g / 255.0f, 
+                       .b = (float) b / 255.0f, 
+                       .a = (float) a / 255.0f
+                     });
+}
+
+static inline CGColor   CGColorMakeWithRGBBytes( unsigned char r,
+                                                 unsigned char g,
+                                                 unsigned char b)
+{
+   return( (CGColor) { .r = (float) r / 255.0f, 
+                       .g = (float) g / 255.0f, 
+                       .b = (float) b / 255.0f, 
+                       .a = 1.0f
+                     });
+}
+
+
+
+
+static inline CGColor   CGColorMakeWithRGBByteComponents( unsigned char rgb[ 3])
+{
+   return( (CGColor) { 
+                       .r = (float) rgb[ 0] / 255.0f, 
+                       .g = (float) rgb[ 1] / 255.0f, 
+                       .b = (float) rgb[ 2] / 255.0f, 
+                       .a = 1.0f 
+                     });
+}
+
+
+static inline CGColor   CGColorMakeWithRGBAByteComponents( unsigned char rgba[ 4])
+{
+   return( (CGColor) { 
+                       .r = (float) rgba[ 0] / 255.0f, 
+                       .g = (float) rgba[ 1] / 255.0f, 
+                       .b = (float) rgba[ 2] / 255.0f, 
+                       .a = (float) rgba[ 3] / 255.0f 
+                     });
 }
 
 
@@ -277,11 +350,22 @@ static inline CGColor   CGColorMakeWithGray( float gray)
    return( CGColorMakeWithRGBA( gray, gray, gray, 1.0));
 }
 
+static inline CGColor   CGColorMakeWithGrayByte( unsigned char gray)
+{
+   return( CGColorMakeWithRGBABytes( gray, gray, gray, 255));
+}
+
 
 static inline CGColor   CGColorMakeWithGrayA( float gray, float alpha)
 {
    return( CGColorMakeWithRGBA( gray, gray, gray, alpha));
 }
+
+static inline CGColor   CGColorMakeWithGrayABytes( unsigned char gray, unsigned char alpha)
+{
+   return( CGColorMakeWithRGBABytes( gray, gray, gray, alpha));
+}
+
 
 
 static inline float   CGColorGetGray( CGColor color)
@@ -304,8 +388,6 @@ static inline float   CGColorGetGray( CGColor color)
 //}
 
 
-
-
 void  CGColorGetHSLAComponents( CGColor color, float components[ 4]);
 
 // this is the same as HSBA, third parameter is weird brightness :)
@@ -315,7 +397,7 @@ void  CGColorGetHSLAComponents( CGColor color, float components[ 4]);
 //
 void  CGColorGetHSVAComponents( CGColor color, float components[ 4]);
 
-// HSL values are all in range [0..1], alpha will be set to 255.
+// HSL values are all in range [0..1], alpha will be set to 1.0
 static inline void
    CGColorGetHSBAComponents( CGColor color, float components[ 4])
 {

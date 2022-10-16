@@ -16,13 +16,13 @@
 
 // You can tweak the following #include with these commands.
 // (Use D757276A-299A-4C18-BFB7-CA7262DFB942 instead of mulle-color if there are duplicate entries)
-//    remove:             `mulle-sde dependency mark mulle-color no-header`
-//    rename:             `mulle-sde dependency|library set mulle-color include whatever.h`
-//    reorder:            `mulle-sde dependency move mulle-color <up|down>`
+//    remove #include:: `mulle-sde dependency mark mulle-color no-header`
+//    rename:              `mulle-sde dependency|library set mulle-color include whatever.h`
+//    reorder:             `mulle-sde dependency move mulle-color <up|down>`
 //    toggle #include:    `mulle-sde dependency mark mulle-color [no-]import`
-//    toggle public:      `mulle-sde dependency mark mulle-color [no-]public`
-//    toggle optional:    `mulle-sde dependency mark mulle-color [no-]require`
-//    remove for platform:`mulle-sde dependency mark mulle-color no-platform-<uname>`
+//    toggle public:       `mulle-sde dependency mark mulle-color [no-]public`
+//    toggle optional:     `mulle-sde dependency mark mulle-color [no-]require`
+//    remove for platform: `mulle-sde dependency mark mulle-color no-platform-<uname>`
 //        (use `mulle-sourcetree-to-c --unames` to list known values)
 #include <mulle-color/mulle-color.h>   // mulle-color
 
