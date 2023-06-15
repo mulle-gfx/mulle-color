@@ -12,22 +12,22 @@ should have no problems reducing many of the functions to close to nothing.
 
 #### Color creation
 
-Name                          | Description
-------------------------------|-------------------------
-CGColorMake                   | shortcut for CGColorMakeWithRGBA
-CGColorMakeWithRGB            | calls CGColorMakeRGBA which alpha 1.0
-CGColorMakeWithRGBA           | the most basic color construction function
-CGColorMakeWithGray           | construct a gray scale color
-CGColorMakeWithGrayOpaque     | specify a gray level, with alpha implicitly 1.0
-CGColorMakeWithHSLA           |
-CGColorMakeWithHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
-CGColorMakeWithHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
-CGColorMakeWithHSV            |
-CGColorMakeWithHSB            | This is similiar to HSV, but the color components can "overshoot" the 0.0 to 1.0 range, which can be useful for animation
-CGColorMakeWithHSBA           | [https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html]()
-CGColorMakeRandom         | Sometimes useful for debugging
-CGColorMakeRandomOpaque   |
-CGColorMakeWithUTF8String | accepts hex color strings like '#fff' but also common color names like "goldenrod"
+| Name                          | Description
+|-------------------------------|-------------------------
+| CGColorMake                   | shortcut for CGColorMakeWithRGBA
+| CGColorMakeWithRGB            | calls CGColorMakeRGBA which alpha 1.0
+| CGColorMakeWithRGBA           | the most basic color construction function
+| CGColorMakeWithGray           | construct a gray scale color
+| CGColorMakeWithGrayOpaque     | specify a gray level, with alpha implicitly 1.0
+| CGColorMakeWithHSLA           |
+| CGColorMakeWithHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
+| CGColorMakeWithHSVA           | the alpha level is also 0.0-1.0 (different in most other | libraries)
+| CGColorMakeWithHSV            |
+| CGColorMakeWithHSB            | This is similiar to HSV, but the color components can | "overshoot" the 0.0 to 1.0 range, which can be useful for animation
+| CGColorMakeWithHSBA           | [https://learnui.design/blog/| the-hsb-color-system-practicioners-primer.html]()
+| CGColorMakeRandom             | Sometimes useful for debugging
+| CGColorMakeRandomOpaque       |
+| CGColorMakeWithUTF8String     | accepts hex color strings like '#fff' but also common color names like "goldenrod"
 
 #### Hex color format
 
@@ -38,11 +38,11 @@ shifted at all.
 `CGHexColor` can be more convenient to use in coding and its smaller in
 storage.
 
-Name                      | Description
---------------------------|-------------------------
-CGHexColorMakeWithRGBA    | Create a `CGHexColor` from RGBA components
-CGColorGetHexColor        | Get a `CGHexColor` from the RGBA color.
-CGColorMakeWithHexColor   | Create a RGBA color from a `CGHexColor`
+| Name                      | Description
+|---------------------------|-------------------------
+| CGHexColorMakeWithRGBA    | Create a `CGHexColor` from RGBA components
+| CGColorGetHexColor        | Get a `CGHexColor` from the RGBA color.
+| CGColorMakeWithHexColor   | Create a RGBA color from a `CGHexColor`
 
 #### Alpha information functions
 Name                         | Description
@@ -52,18 +52,18 @@ CGAlphaIsOpaque              |
 
 #### Color information functions
 
-Name                         | Description
------------------------------|-------------------------
-CGColorGetNumberOfComponents |
-CGColorGetComponents         |
-CGColorGetGray               | the gray level is actually not just (r+g+b) / 3, but rather
-CGColorGetAlpha              |
-CGColorGetHSLAComponents     |
-CGColorGetHSVAComponents     |
-CGColorGetHSBAComponents     |
-CGColorIsTransparent         |
-CGColorIsOpaque              |
-CGColorEqualToColor          |
+| Name                         | Description
+|------------------------------|-------------------------
+| CGColorGetNumberOfComponents |
+| CGColorGetComponents         |
+| CGColorGetGray               | the gray level is actually not just (r+g+b) / 3, but rather
+| CGColorGetAlpha              |
+| CGColorGetHSLAComponents     |
+| CGColorGetHSVAComponents     |
+| CGColorGetHSBAComponents     |
+| CGColorIsTransparent         |
+| CGColorIsOpaque              |
+| CGColorEqualToColor          |
 
 #### Color operations
 

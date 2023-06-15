@@ -12,36 +12,6 @@ endif()
 
 set( INCLUDE_DIRS
 src
-src/reflect
-)
-
-#
-# contents selected with patternfile ??-header--private-generated-headers
-#
-set( PRIVATE_GENERATED_HEADERS
-src/reflect/_mulle-color-include-private.h
-)
-
-#
-# contents selected with patternfile ??-header--private-generic-headers
-#
-set( PRIVATE_GENERIC_HEADERS
-src/include-private.h
-)
-
-#
-# contents selected with patternfile ??-header--public-generated-headers
-#
-set( PUBLIC_GENERATED_HEADERS
-src/reflect/_mulle-color-include.h
-src/reflect/_mulle-color-provide.h
-)
-
-#
-# contents selected with patternfile ??-header--public-generic-headers
-#
-set( PUBLIC_GENERIC_HEADERS
-src/include.h
 )
 
 #

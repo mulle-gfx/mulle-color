@@ -1,4 +1,15 @@
-#include "include.h"  // want NSUInteger
+#ifndef CG_COLOR_H__
+#define CG_COLOR_H__
+
+//
+// hopefully get nanovg header here for struct NVGcolor
+//
+#ifdef __has_include
+# if __has_include( "include.h")
+#  include "include.h"
+# endif
+#endif
+
 
 #include <math.h>
 #include <stdint.h>
@@ -7,16 +18,27 @@
 #include <assert.h>
 
 
+#ifdef MULLE__COLOR_BUILD
+# define MULLE__COLOR_EXTERN_GLOBAL    MULLE_C_GLOBAL
+#else
+# if defined( MULLE_THREAD_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE_THREAD_INCLUDE_STATIC))
+#  define MULLE__COLOR_EXTERN_GLOBAL   MULLE_C_EXTERN_GLOBAL
+# else
+#  define MULLE__COLOR_EXTERN_GLOBAL   extern
+# endif
+#endif
+
+
+#ifndef CG_COLOR_DEFINED
+# ifndef NANOVG_H
 //
 // this **is** NVGcolor. MulleCG will use NVGcolor and typedef this as CGColor.
 // So this will be transparent to the API user, who can then use
 // CGColorMakeWithRGBA in drawing calls without casts
 //
-#ifndef CG_COLOR_DEFINED
-# define CG_COLOR_DEFINED
-# ifndef NO_WARN_CG_COLOR_DEFINED
-#  warning "CGColor.h defines CG_COLOR_DEFINED"
-# endif
+#  ifndef NO_WARN_CG_COLOR_DEFINED
+#   warning "CGColor.h defines struct NVGcolor"
+#  endif
 
 // this has to be named exactly like NVGcolor, otherwise the ivar checker
 // of the runtime will notice signature differences, if compiled with or
@@ -32,19 +54,30 @@ struct NVGcolor
       };
    };
 };
+# endif
 
 typedef struct NVGcolor   CGColor;
-
+# define CG_COLOR_DEFINED
 #endif
 
 
-typedef void             *CGColorSpace;  // unsure yet, probably an enum later on
+// TODO:
+// One big question: Is CGColor RGBA or sRGBA ? We are reusing the color from
+//                   nanovg. The conversion routines for HSV and HSL will
+//                   implicitly assume something, but what ?
+//                   "sRGB ist der aktuelle internationale Standard"
+//                   OKLab assumes sRGBA
+//
+// https://bottosson.github.io/posts/colorwrong/
+//
+
+typedef void        *CGColorSpace;  // unsure yet, probably an enum later on
 
 
 //
 // the CGHexColor is uintptr_t sized for later use as NSUInteger
 //
-typedef uintptr_t        CGHexColor;
+typedef uintptr_t   CGHexColor;
 
 //
 //// superflous make-pretend cast helper
@@ -84,6 +117,12 @@ static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, fl
            ((uint32_t) (0xFF * g) << 16) |
            ((uint32_t) (0xFF * b) << 8) |
            ((uint32_t) (0xFF * a)));
+}
+
+
+static inline CGHexColor   CGHexColorMakeWithColor( CGColor color)
+{
+   return( CGHexColorMakeWithRGBA( color.r, color.g, color.b, color.a));
 }
 
 
@@ -173,7 +212,8 @@ static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
                                                   unsigned char b,
                                                   unsigned char a)
 {
-   return( (CGColor) { .r = (float) r / 255.0f, 
+   return( (CGColor) {
+                       .r = (float) r / 255.0f,
                        .g = (float) g / 255.0f, 
                        .b = (float) b / 255.0f, 
                        .a = (float) a / 255.0f
@@ -184,14 +224,13 @@ static inline CGColor   CGColorMakeWithRGBBytes( unsigned char r,
                                                  unsigned char g,
                                                  unsigned char b)
 {
-   return( (CGColor) { .r = (float) r / 255.0f, 
+   return( (CGColor) {
+                       .r = (float) r / 255.0f,
                        .g = (float) g / 255.0f, 
                        .b = (float) b / 255.0f, 
                        .a = 1.0f
                      });
 }
-
-
 
 
 static inline CGColor   CGColorMakeWithRGBByteComponents( unsigned char rgb[ 3])
@@ -227,6 +266,7 @@ static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 
 
 // here alpha is not like nvg 0-255 but 0-1
+MULLE__COLOR_EXTERN_GLOBAL
 CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a);
 
 static inline CGColor   CGColorMakeWithHSLAComponents( float hsla[ 4])
@@ -241,6 +281,7 @@ static inline CGColor   CGColorMakeWithHSL( float h, float s, float l)
    return( CGColorMakeWithHSLA( h, s, l, 1.0));
 }
 
+
 static inline CGColor   CGColorMakeWithHSLComponents( float hsl[ 3])
 {
    return( CGColorMakeWithHSL( hsl[ 0], hsl[ 1], hsl[ 2]));
@@ -249,6 +290,7 @@ static inline CGColor   CGColorMakeWithHSLComponents( float hsl[ 3])
 
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
+MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a);
 
 static inline CGColor   CGColorMakeWithHSVAComponents( float hsva[ 4])
@@ -271,6 +313,7 @@ static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3])
 
 
 // float values are clamped down
+MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithHSBA( float h, float s, float b, float a);
 
 
@@ -289,6 +332,19 @@ static inline CGColor   CGColorMakeWithHSBComponents( float hsb[ 3])
 {
    return( CGColorMakeWithHSB( hsb[ 0], hsb[ 1], hsb[ 2]));
 }
+
+
+// TODO: this is experimental, not sure if 100% correct
+MULLE__COLOR_EXTERN_GLOBAL
+CGColor   CGColorMakeWithOKLabComponents( float oklab[ 4]);
+
+static inline CGColor   CGColorMakeWithOKLab( float l, float m, float s, float a)
+{
+   return( CGColorMakeWithOKLabComponents( (float [ 4]) { l, m, s, a}));
+}
+
+MULLE__COLOR_EXTERN_GLOBAL
+void  CGColorGetOKLabComponents( CGColor color, float lmsa[ 4]);
 
 
 static inline CGColor   CGColorMakeRandom( CGHexColor color, CGHexColor mask)
@@ -317,12 +373,12 @@ static inline int    CGColorGetNumberOfComponents( CGColor color)
 }
 
 
-static inline void   CGColorGetRGBAComponents( CGColor color, float components[ 4])
+static inline void   CGColorGetRGBAComponents( CGColor color, float rgba[ 4])
 {
-   components[ 0] = color.r;
-   components[ 1] = color.g;
-   components[ 2] = color.b;
-   components[ 3] = color.a;
+   rgba[ 0] = color.r;
+   rgba[ 1] = color.g;
+   rgba[ 2] = color.b;
+   rgba[ 3] = color.a;
 }
 
 
@@ -388,21 +444,24 @@ static inline float   CGColorGetGray( CGColor color)
 //}
 
 
-void  CGColorGetHSLAComponents( CGColor color, float components[ 4]);
+MULLE__COLOR_EXTERN_GLOBAL
+void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4]);
 
 // this is the same as HSBA, third parameter is weird brightness :)
 // Lossless back and forth conversion between RGBA and HSBA is not possible.
 // Nanovg only works with RGBA. It's best to keep HSBA separate operate on
 // it and then convert to RGBA for actual drawing.
 //
-void  CGColorGetHSVAComponents( CGColor color, float components[ 4]);
+MULLE__COLOR_EXTERN_GLOBAL
+void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4]);
 
 // HSL values are all in range [0..1], alpha will be set to 1.0
 static inline void
-   CGColorGetHSBAComponents( CGColor color, float components[ 4])
+   CGColorGetHSBAComponents( CGColor color, float hsba[ 4])
 {
-   CGColorGetHSVAComponents( color, components);
+   CGColorGetHSVAComponents( color, hsba);
 }
+
 
 
 static inline float   CGColorGetAlpha( CGColor color)
@@ -507,18 +566,23 @@ static inline int   CGColorEqualToColor( CGColor color, CGColor other)
 
 
 //
-// useful of sorting colors in a somewhat pleasing visual manner
+// Somewhat useful of sorting colors in a somewhat pleasing visual manner
+// Don't expect much...
 //
 int   CGColorCompare( CGColor color, CGColor otherColor);
 
-
+MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithUTF8String( char *s);
 
+MULLE__COLOR_EXTERN_GLOBAL
 unsigned int   CGColorGetCommonNames( unsigned int n, char **s);
+
+MULLE__COLOR_EXTERN_GLOBAL
 unsigned int   CGColorGetCommonColors( unsigned int n, CGColor *s);
 
 // will likely return NULL, except if rgb of color matches exactly 
 // a color of the list below
+MULLE__COLOR_EXTERN_GLOBAL
 char   *CGColorGetCommonName( CGColor color);
 
 //
@@ -668,6 +732,7 @@ static inline CGColor   CGColorMakeYellow( void)               { return( CGColor
 static inline CGColor   CGColorMakeYellowGreen( void)          { return( CGColorMakeWithHexColor( 0x9acd32FF)); }
 
 static inline CGColor   CGColorMakeTransparent( void)          { return( CGColorMakeWithHexColor( 0x00000000)); }
+static inline CGColor   CGColorMakeClear( void)               { return( CGColorMakeWithHexColor( 0x00000000)); }
 
 // TODO: Crayon ColorNamesm?
 // 
@@ -726,8 +791,15 @@ static inline CGColor   CGColorMakeTransparent( void)          { return( CGColor
    (((uint32_t) (hex) >> 0)  & 0xFF) / 255.0f  \
 }
 
-#define CGColorDataWithRGBA( r, g, b, a)        { r, g, b, a }
-#define CGColorDataWithRGBAComponents( rgba)    { (rgba)[ 0], (rgba)[ 1], (rgba)[ 2], (rgba)[ 3] }
+#define CGColorDataWithRGBA( red, green, blue, alpha)       \
+   (CGColor) { .r = red, .g = green, .b = blue, .a = alpha }
+
+#define CGColorDataWithRGBAComponents( rgba)   \
+   (CGColor) { .r = (rgba)[ 0],                \
+               .g = (rgba)[ 1],                \
+               .b = (rgba)[ 2],                \
+               .a = (rgba)[ 3]                 \
+             }
 
 
 #define CGColorDataAliceBlue            CGColorDataWithHexColor( 0xf0f8ffff)
@@ -873,3 +945,6 @@ static inline CGColor   CGColorMakeTransparent( void)          { return( CGColor
 #define CGColorDataYellowGreen          CGColorDataWithHexColor( 0x9acd32FF)
 
 #define CGColorDataTransparent          CGColorDataWithHexColor( 0x00000000)
+#define CGColorDataClear                CGColorDataWithHexColor( 0x00000000)
+
+#endif

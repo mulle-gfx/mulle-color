@@ -1,14 +1,11 @@
-#include "include-private.h"
-
 #include "mulle-color.h"
 
-
-int   __MULLE_COLOR_ranlib__;
+int   __MULLE__COLOR_ranlib__;
 
 
 uint32_t   mulle_color_get_version( void)
 {
-   return( MULLE_COLOR_VERSION);
+   return( MULLE__COLOR_VERSION);
 }
 
 
