@@ -489,18 +489,62 @@ static inline int  decode_rgba_array( char *s, float rgba[ 4], unsigned int n)
 }
 
 
+static inline float   cg__modf( float a, float b)
+{
+   return fmodf(a, b);
+}
+
+
+static inline float   cg__clampf( float a)
+{
+   return a < 0.0f ? 0.0f : (a > 1.0f ? 1.0f : a);
+}
+
+
+static inline float   cg__absmodf( float a, float b)
+{
+   float   c;
+
+   c = fmodf(a, b);
+   return( c < 0 ? c + b : c);
+}
+
+
+
+static float   cg__hue( float h, float m1, float m2)
+{
+   if( h < 0.0f)
+      h += 1.0f;
+   if( h > 1.0f)
+      h -= 1.0f;
+   if( h < 1.0f / 6.0f)
+      return( m1 + (m2 - m1) * h * 6.0f);
+   if( h < 3.0f / 6.0f)
+      return( m2);
+   if (h < 4.0f / 6.0f)
+      return( m1 + (m2 - m1) * (2.0f / 3.0f - h) * 6.0f);
+   return( m1);
+}
+
+
+
 #if USE_OWN_HSLA_CODE
 // stolen from @mjackson: https://gist.github.com/mjackson/5311256
 
-static float  hue2rgb( float p, float q, float t)
-{
-   if (t < 0.0) t += 1;
-   if (t > 1.0) t -= 1;
-   if (t < 1.0/6.0) return p + (q - p) * 6.0 * t;
-   if (t < 1.0/2.0) return q;
-   if (t < 2.0/3.0) return p + (q - p) * (2.0/3.0 - t) * 6;
-   return p;
-}
+// static float  hue2rgb( float p, float q, float t)
+// {
+//    if( t < 0.0f )
+//       t += 1.0f;
+//    if( t > 1.0f )
+//       t -= 1.0f;
+//    if( t < 1.0f / 6.0f)
+//       return( p + (q - p) * 6.0f * t);
+//    if( t < 1.0f / 2.0f)
+//       return( q);
+//    if( t < 2.0f / 3.0f)
+//       return( p + (q - p) * ( 2.0f / 3.0f - t) * 6.0f);
+//    return( p);
+// }
 
 /**
  * Converts an HSL color value to RGB. Conversion formula
@@ -525,9 +569,9 @@ static void   mulle_normalized_hsl_to_normalized_rgb(float hsl[3], float rgb[3])
             :  hsl[ 2] + hsl[ 1] - hsl[ 2] * hsl[ 1];
    p = 2 * hsl[ 2] - q;
 
-   rgb[ 0] = hue2rgb( p, q, hsl[ 0] + 1.0/3.0);
-   rgb[ 1] = hue2rgb( p, q, hsl[ 0]);
-   rgb[ 2] = hue2rgb( p, q, hsl[ 0] - 1.0/3.0);
+   rgb[ 0] = cg__hue( p, q, hsl[ 0] + 1.0/3.0);
+   rgb[ 1] = cg__hue( p, q, hsl[ 0]);
+   rgb[ 2] = cg__hue( p, q, hsl[ 0] - 1.0/3.0);
 }
 #endif
 
@@ -629,35 +673,10 @@ CGColor   CGColorMakeWithUTF8String( char *string)
 //
 // Stolen from nanovg.
 //
-static inline float   cg__modf(float a, float b)
-{
-   return fmodf(a, b);
-}
-
-
-static inline float   cg__clampf(float a)
-{
-   return a < 0.0f ? 0.0f : (a > 1.0f ? 1.0f : a);
-}
-
-
-static float   cg__hue(float h, float m1, float m2)
-{
-   if (h < 0) h += 1;
-   if (h > 1) h -= 1;
-   if (h < 1.0f/6.0f)
-      return m1 + (m2 - m1) * h * 6.0f;
-   else if (h < 3.0f/6.0f)
-      return m2;
-   else if (h < 4.0f/6.0f)
-      return m1 + (m2 - m1) * (2.0f/3.0f - h) * 6.0f;
-   return m1;
-}
-
 
 CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
 {
-   float            m1, m2;
+   float     m1, m2;
    CGColor   c;
 
    assert( h >= 0.0 && h <= 1.0);
@@ -666,7 +685,7 @@ CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
    assert( a >= 0.0 && a <= 1.0);
 
    h = cg__modf(h, 1.0f);
-   if (h < 0.0f)
+   if( h < 0.0f)
       h += 1.0f;
 
    s  = cg__clampf( s);
@@ -674,9 +693,9 @@ CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
    m2 = l <= 0.5f ? (l * (1 + s)) : (l + s - l * s);
    m1 = 2 * l - m2;
 
-   c.r = cg__clampf( cg__hue( h + 1.0f/3.0f, m1, m2));
+   c.r = cg__clampf( cg__hue( h + 1.0f / 3.0f, m1, m2));
    c.g = cg__clampf( cg__hue( h, m1, m2));
-   c.b = cg__clampf( cg__hue( h - 1.0f/3.0f, m1, m2));
+   c.b = cg__clampf( cg__hue( h - 1.0f / 3.0f, m1, m2));
    c.a = a;
 
    return c;
@@ -775,7 +794,7 @@ void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4])
 // TODO: check this
 CGColor   CGColorMakeWithHSBA( float h, float s, float l, float a)
 {
-   h = cg__modf( h, 1.0);
+   h = cg__absmodf( h, 1.0);
    s = cg__clampf( s);
    l = cg__clampf( l);
    return( CGColorMakeWithHSVA( h, s, l, a));
@@ -795,15 +814,15 @@ CGColor   CGColorMakeWithHSBA( float h, float s, float l, float a)
  */
 void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4])
 {
-   double max;
-   double min;
-   double h;
-   double s;
-   double l;
-   double d;
-   double r;
-   double g;
-   double b;
+   double   max;
+   double   min;
+   double   h;
+   double   s;
+   double   l;
+   double   d;
+   double   r;
+   double   g;
+   double   b;
 
    r = color.r;
    g = color.g;

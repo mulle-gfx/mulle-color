@@ -10,7 +10,7 @@
 # endif
 #endif
 
-
+#include <mulle-c11/mulle-c11.h>  // if include not there
 #include <math.h>
 #include <stdint.h>
 #include <string.h>
@@ -312,7 +312,7 @@ static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3])
 }
 
 
-// float values are clamped down
+// float values are clamped down in HSBA (!) (but not in HSVA)
 MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithHSBA( float h, float s, float b, float a);
 
