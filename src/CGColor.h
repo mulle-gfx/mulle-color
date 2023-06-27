@@ -92,6 +92,10 @@ typedef uintptr_t   CGHexColor;
 //   return( (NSUInteger) color);
 //}
 
+//
+// TODO: clarify that Make builds non-scalars, so this should be just
+// CGHexColor() or ?
+//
 static inline CGHexColor   CGHexColorMake( float r, float g, float b, float a)
 {
    assert( r >= 0.0 && r <= 1.0);
@@ -219,6 +223,7 @@ static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
                        .a = (float) a / 255.0f
                      });
 }
+
 
 static inline CGColor   CGColorMakeWithRGBBytes( unsigned char r,
                                                  unsigned char g,
@@ -364,6 +369,14 @@ static inline CGColor   CGColorMakeRandomOpaque( void)
 static inline CGColor   CGColorMakeRandomHueOpaque( void)
 {
    return( CGColorMakeWithHSV( rand() / (double) RAND_MAX, 1.0, 1.0));
+}
+
+
+static inline CGColor   CGColorMakeRandomHueOpaqueMinMax( float min, float max)
+{
+   return( CGColorMakeWithHSV( min + ((max - min) * (rand() / (double) RAND_MAX)), 
+                               1.0, 
+                               1.0));
 }
 
 
@@ -558,6 +571,14 @@ static inline CGColor   CGColorByMultiplyingAlpha( CGColor color, float alpha)
 }
 
 
+// same logic as  CGAlphaIsTransparentWithBitDepth
+static inline int   CGSaturationIsDesaturated( float a)
+{
+   return( CGAlphaIsTransparentWithBitDepth( a, 16));
+}
+
+
+
 static inline int   CGColorEqualToColor( CGColor color, CGColor other)
 {
    // CGColor is not really a ref..
@@ -732,7 +753,7 @@ static inline CGColor   CGColorMakeYellow( void)               { return( CGColor
 static inline CGColor   CGColorMakeYellowGreen( void)          { return( CGColorMakeWithHexColor( 0x9acd32FF)); }
 
 static inline CGColor   CGColorMakeTransparent( void)          { return( CGColorMakeWithHexColor( 0x00000000)); }
-static inline CGColor   CGColorMakeClear( void)               { return( CGColorMakeWithHexColor( 0x00000000)); }
+static inline CGColor   CGColorMakeClear( void)                { return( CGColorMakeWithHexColor( 0x00000000)); }
 
 // TODO: Crayon ColorNamesm?
 // 

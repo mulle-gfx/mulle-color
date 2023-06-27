@@ -1,22 +1,19 @@
 {
    "name" : "mulle-color",
-   "version" : "0.7.56",
+   "version" : "0.0.1",
    "description" : "mulle-color converts between color models",
    "keywords" : [],
    "license" : "UNLICENSED",
-   "repo" : "mulle-gfx/mulle-color",
+   "repo" : "MulleUI/mulle-color",
    "src" : [
       "src/CGColor.c",
       "src/CGColor.h",
-      "src/include-private.h",
-      "src/include.h",
+      "src/CGColorDiff.c",
+      "src/CGColorDiff.h",
       "src/mulle-color.c",
-      "src/mulle-color.h",
-      "src/reflect/_mulle-color-include-private.h",
-      "src/reflect/_mulle-color-include.h",
-      "src/reflect/_mulle-color-provide.h"
+      "src/mulle-color.h"
    ],
    "dependencies" : {
-      "mulle-c/mulle-c11": "*"
+      "mulle-core/mulle-core": "*"
    }
 }

@@ -11,6 +11,7 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/CGColorDiff.c
 src/CGColor.c
 src/mulle-color.c
 )

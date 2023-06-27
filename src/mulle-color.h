@@ -4,14 +4,12 @@
 #include <mulle-core/mulle-core.h>
 #include <stdint.h>
 
-#include "CGColor.h"
-
 /*
  *  (c) 2021 nat Mulle kybernetiK
  *
  *  version:  major, minor, patch
  */
-#define MULLE__COLOR_VERSION  ((0 << 20) | (7 << 8) | 56)
+#define MULLE__COLOR_VERSION  ((0 << 20) | (0 << 8) | 1)
 
 
 static inline unsigned int   mulle_color_get_version_major( void)
@@ -32,9 +30,15 @@ static inline unsigned int   mulle_color_get_version_patch( void)
 }
 
 
+#include "CGColor.h"
+#include "CGColorDiff.h"
+
+
+
 
 MULLE__COLOR_EXTERN_GLOBAL
 uint32_t   mulle_color_get_version( void);
+
 
 
 
