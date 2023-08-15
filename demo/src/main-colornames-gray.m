@@ -20,7 +20,6 @@ static int   compare_color( const void *a, const void *b)
 }
 
 
-
 static void   drawStuff( CALayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
@@ -41,66 +40,71 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    canvas = MulleEdgeInsetsInsetRect( MulleEdgeInsetsMake( 14, 14, 14, 14), canvas);
 
    n = CGColorGetCommonColors( 0, NULL);
-   mulle_flexarray_define( colors, CGColor, 16, n);
-   CGColorGetCommonColors( n, colors);
+   mulle_flexarray_do( colors, CGColor, 16, n)
+   {
+      CGColorGetCommonColors( n, colors);
 
-   qsort( colors,
-          n,
-          sizeof( CGColor),
-          (int (*)(const void *, const void *)) compare_color);
+      qsort( colors,
+             n,
+             sizeof( CGColor),
+             (int (*)(const void *, const void *)) compare_color);
 
-   CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
+      CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
 
-   nRows = (n + (COLUMNS - 1)) / COLUMNS;
-   mulle_flexarray_define( grid, CGRect, 16, nRows * COLUMNS);
-
-   for( i = 0; i < COLUMNS; i++)
-      CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
-
-   [context useFontWithNameUTF8String:"sans"];
-
-   vg = CGContextGetNVGContext( context);
-   nvgFontSize( vg, 11);
-   nvgTextAlign( vg, NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
-
-   nvgShapeAntiAlias( vg, 0);
-   i  = 0;
-   for( y = 0; y < nRows; y++)
-      for( x = 0; x < COLUMNS; x++)
+      nRows = (n + (COLUMNS - 1)) / COLUMNS;
+      mulle_flexarray_do( grid, CGRect, 16, nRows * COLUMNS)
       {
-         if( i < n)
+         for( i = 0; i < COLUMNS; i++)
+            CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
+
+         [context useFontWithNameUTF8String:"sans"];
+
+         vg = CGContextGetNVGContext( context);
+         nvgFontSize( vg, 11);
+         nvgTextAlign( vg, NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
+
+         nvgShapeAntiAlias( vg, 0);
+         i  = 0;
+         for( y = 0; y < nRows; y++)
          {
-            rect   = grid[ x * nRows + y];   // sic
-            color  = colors[ i];
+            for( x = 0; x < COLUMNS; x++)
+            {
+               if( i < n)
+               {
+                  rect   = grid[ x * nRows + y];   // sic
+                  color  = colors[ i];
 
-            nvgBeginPath( vg);
-            nvgMoveTo( vg, rect.origin.x, rect.origin.y);
-            nvgLineTo( vg, rect.origin.x, CGRectGetMaxY( rect));
-            nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
-            nvgClosePath( vg);
-            nvgFillColor( vg, color);
-            nvgFill( vg);
+                  nvgBeginPath( vg);
+                  nvgMoveTo( vg, rect.origin.x, rect.origin.y);
+                  nvgLineTo( vg, rect.origin.x, CGRectGetMaxY( rect));
+                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
+                  nvgClosePath( vg);
+                  nvgFillColor( vg, color);
+                  nvgFill( vg);
 
-            nvgBeginPath( vg);
-            nvgMoveTo( vg, rect.origin.x, CGRectGetMaxY( rect));
-            nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMaxY( rect));
-            nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
-            nvgClosePath( vg);
-            gray = CGColorGetGray( color);
-            nvgFillColor( vg, CGColorMakeWithGray( gray));
-            nvgFill( vg);
+                  nvgBeginPath( vg);
+                  nvgMoveTo( vg, rect.origin.x, CGRectGetMaxY( rect));
+                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMaxY( rect));
+                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
+                  nvgClosePath( vg);
+                  gray = CGColorGetGray( color);
+                  nvgFillColor( vg, CGColorMakeWithGray( gray));
+                  nvgFill( vg);
 
-            if( gray > 0.33)
-               nvgTextColor( vg, [UIColor blackColor], CGColorMakeWithGray( gray));
-            else
-               nvgTextColor( vg, [UIColor whiteColor], CGColorMakeWithGray( gray));
+                  if( gray > 0.33)
+                     nvgTextColor( vg, [UIColor blackColor], CGColorMakeWithGray( gray));
+                  else
+                     nvgTextColor( vg, [UIColor whiteColor], CGColorMakeWithGray( gray));
 
-            sprintf( buf, "%.3f", gray);
-            nvgText( vg, CGRectGetMaxX( rect) - 2, CGRectGetMaxY( rect) -2, buf, NULL);
+                  sprintf( buf, "%.3f", gray);
+                  nvgText( vg, CGRectGetMaxX( rect) - 2, CGRectGetMaxY( rect) -2, buf, NULL);
+               }
+               ++i;
+            }
          }
-         ++i;
+         nvgShapeAntiAlias( vg, 1);
       }
-   nvgShapeAntiAlias( vg, 1);
+   }
 }
 
 

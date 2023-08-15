@@ -34,16 +34,16 @@ static void   drawStuff( CALayer *layer, CGContext *context)
                                        CGRectGetMinY( rect),
                                        CGRectGetMaxX( rect),
                                        CGRectGetMinY( rect),
-                                       CGColorMakeWithHSVA( (float) x / (COLS - 1), 0.0, (float) y / (ROWS - 1), 1.0),
-                                       CGColorMakeWithHSVA( (float) x / (COLS - 1), 1.0, (float) y / (ROWS - 1), 1.0));
-         nvgBeginPath( vg);
-         nvgRect( vg, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
-         nvgFillPaint( vg, paint);
-         nvgFill(vg);
+                                       CGColorMakeWithHSVA( (float) x / COLS, 0.0, (float) y / (ROWS - 1), 1.0),
+                                       CGColorMakeWithHSVA( (float) x / COLS, 1.0, (float) y / (ROWS - 1), 1.0));
+         mvgBeginPath( vg);
+         mvgRect( vg, rect);
+         mvgFillPaint( vg, paint);
+         mvgFill(vg);
 
-         nvgStrokeColor(vg, CGColorMakeBlack());
-         nvgStrokeWidth( vg, 1.0);
-         nvgStroke( vg);
+         mvgStrokeColor(vg, CGColorMakeBlack());
+         mvgStrokeWidth( vg, 1.0);
+         mvgStroke( vg);
       }
    }
 }

@@ -1,0 +1,79 @@
+<h1>demo</h1>
+
+<h4>🛸 demo does something</h4>
+
+<p>It can be useful, sometimes...</p>
+
+<h2>color-sort</h2>
+
+<p>Shows the color sorting algorithm at work. The sort isn&#39;t perfect but it&#39;s not
+too bad:</p>
+
+<p><img src="colorsort.png" alt="colorsort screeny"></p>
+
+<p>Source: <a href="demo/main-colorsort.m">main-colorsort.m</a></p>
+
+<h2>mulle-sde</h2>
+
+<p>This is a <a href="//github.com/mulle-sde">mulle-sde</a> project. mulle-sde combines
+recursive package management with cross-platform builds via <strong>cmake</strong>:</p>
+
+<table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Command</th>
+<th>Description</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td>Build</td>
+<td><code>mulle-sde craft [--release|--debug]</code></td>
+<td>Builds into local <code>kitchen</code> folder</td>
+</tr>
+<tr>
+<td>Install</td>
+<td><code>mulle-sde install --prefix /usr/local https://github.com/&lt;|GITHUB_USER|&gt;/demo.git</code></td>
+<td>Like <code>make install</code></td>
+</tr>
+</tbody>
+</table>
+
+<h3>Manual Installation</h3>
+
+<p>Install the requirements:</p>
+
+<table>
+<thead>
+<tr>
+<th>Requirements</th>
+<th>Description</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td><a href="//github.com/some/requirement">some-requirement</a></td>
+<td>Some requirement</td>
+</tr>
+</tbody>
+</table>
+
+<p>Install into <code>/usr/local</code>:</p>
+
+<pre><code class="language-sh">cmake -B build \
+      -DCMAKE_INSTALL_PREFIX=/usr/local \
+      -DCMAKE_PREFIX_PATH=/usr/local \
+      -DCMAKE_BUILD_TYPE=Release &amp;&amp;
+cmake --build build --config Release &amp;&amp;
+cmake --install build --config Release
+</code></pre>
+
+<!--
+extension : mulle-sde/sde
+directory : demo/all
+template  : .../README.md
+Suppress this comment with `export MULLE_SDE_GENERATE_FILE_COMMENTS=NO`
+-->

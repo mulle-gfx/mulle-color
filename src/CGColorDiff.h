@@ -83,52 +83,53 @@ CGColor   CGColorMakeWithInterpolatedHSBAComponents( float hsba_start[ 4],
 static inline void
    CGHSBAComponentsPrepareForInterpolation( float start[ 4], float end[ 4])
 {
-   float    distance;
+   float    distance[ 3];
 
-   // here we make a few changes: if the saturation of one color is basically
-   // none we set its hue to the hue of the other (or a scale ?)
-   // minimize hue distance
-   // eliminate hue distance for desaturated colors (but by how much ?)
-   if( CGAlphaIsTransparent( start[ 3]))
-   {
-      start[ 0] = end[ 0];
-      start[ 1] = end[ 1];
-      start[ 2] = end[ 2];
-      return;
-   }
-
-   if( CGAlphaIsTransparent( end[ 3]))
-   {
-      end[ 0] = start[ 0];
-      end[ 1] = start[ 1];
-      end[ 2] = start[ 2];
-      return;
-   }
-
-   if( CGSaturationIsDesaturated( start[ 1]))
-   {
-      start[ 0] = end[ 0];
-      return;
-   }
-
-   if( CGSaturationIsDesaturated( end[ 1]))
-   {
-      end[ 0] = start[ 0];
-      return;
-   }
-
-   // also since the hue can wrap around, we may use a higher or lower 
+   // also since the hue can wrap around, we may use a higher or lower
    // value to shorten the distance
 
-   distance = start[ 0] - end[ 0];
-   if( distance > 0.5)  // e.g. 0.8 -> 0.1 : change to -0.2 -> 0.1
-   {
-      start[ 0] = start[ 0] - 1.0;
-      return;
-   }
+   distance[ 0] = start[ 0] - end[ 0];
+   distance[ 1] = start[ 1] - end[ 1];
+   distance[ 2] = start[ 2] - end[ 2];
 
-   if( distance < -0.5)  // e.g. 0.2 -> 0.9 : change to 1.2 -> 0.9
-      start[ 0] += 1.0;
+   if( distance[ 0] > 0.5)  // e.g. 0.8 -> 0.1 : change to -0.2 -> 0.1
+   {
+      start[ 0]    = start[ 0] - 1.0;
+      distance[ 0] = start[ 0] - end[ 0];
+   }
+   else
+      if( distance[ 0] < -0.5)  // e.g. 0.2 -> 0.9 : change to 1.2 -> 0.9
+      {
+         start[ 0]   += 1.0;
+         distance[ 0] = start[ 0] - end[ 0];
+      }
+
+   //
+   // if we increase the saturation we move the start hue closer to the end
+   // as the change will only be apparent mid animation
+   if( start[ 1] < end[ 1])
+      start[ 0] += (distance[ 0] / 2.0) * (start[ 1] - end[ 1]);
+   else
+      end[ 0] -= (distance[ 0] / 2.0) * (end[ 1] - start[ 1]);
+
+   distance[ 0] = start[ 0] - end[ 0];
+
+   //
+   // the more transparent a color, the less value it can have on the hue
+   // saturation brightness or ? So reduce distances for each component
+   //
+   if( start[ 3] < end[ 3])
+   {
+      start[ 0] += (distance[ 0] / 2.0) * (start[ 3] - end[ 3]);
+      start[ 1] += (distance[ 1] / 2.0) * (start[ 3] - end[ 3]);
+      start[ 2] += (distance[ 2] / 2.0) * (start[ 3] - end[ 3]);
+   }
+   else
+   {
+      end[ 0] -= (distance[ 0] / 2.0) * (end[ 3] - start[ 3]);
+      end[ 1] -= (distance[ 1] / 2.0) * (end[ 3] - start[ 3]);
+      end[ 2] -= (distance[ 2] / 2.0) * (end[ 3] - start[ 3]);
+   }
 }
 
 

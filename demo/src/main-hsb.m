@@ -28,22 +28,23 @@ static void   drawStuff( CALayer *layer, CGContext *context)
       CGRectPartitionHorizontally( rows[ y], 20.0, COLS, grid[ y]);
       for( x = 0; x < COLS; x++)
       {
-         rect = grid[ y][ x];
+         rect = CGRectIntegral( grid[ y][ x]);
 
+         // HSBA 0.0 and 1.0 are identical, so don't show 1.0
          paint = nvgLinearGradient(vg, CGRectGetMinX( rect),
                                        CGRectGetMinY( rect),
                                        CGRectGetMaxX( rect),
                                        CGRectGetMinY( rect),
-                                       CGColorMakeWithHSBA( (float) x / (COLS - 1), 0.0, (float) y / (ROWS - 1), 1.0),
-                                       CGColorMakeWithHSBA( (float) x / (COLS - 1), 1.0, (float) y / (ROWS - 1), 1.0));
-         nvgBeginPath( vg);
-         nvgRect( vg, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
-         nvgFillPaint( vg, paint);
-         nvgFill(vg);
+                                       CGColorMakeWithHSBA( (float) x / COLS, 0.0, (float) y / (ROWS - 1), 1.0),
+                                       CGColorMakeWithHSBA( (float) x / COLS, 1.0, (float) y / (ROWS - 1), 1.0));
+         mvgBeginPath( vg);
+         mvgRect( vg, rect);
+         mvgFillPaint( vg, paint);
+         mvgFill(vg);
 
-         nvgStrokeColor(vg, CGColorMakeBlack());
-         nvgStrokeWidth( vg, 1.0);
-         nvgStroke( vg);
+         mvgStrokeColor(vg, CGColorMakeBlack());
+         mvgStrokeWidth( vg, 1.0);
+         mvgStroke( vg);
       }
    }
 }

@@ -49,15 +49,15 @@ static void   drawStuff( CALayer *layer, CGContext *context)
             break;
 
          case HSL :
-            name = "HSL";
-            from = CGColorMakeWithHSL( x / 9.0, y / 6.0f, 1.0);
-            to   = CGColorMakeWithHSL( x / 9.0, 1.0, y / 6.0f);
+            name = "HSL"; // HSL / 10 (sic!)
+            from = CGColorMakeWithHSL( x / 10.0, y / 6.0f, 1.0);
+            to   = CGColorMakeWithHSL( x / 10.0, 1.0, y / 6.0f);
             break;
 
          case HSV :
-            name = "HSV";
-            from = CGColorMakeWithHSV( x / 9.0, y / 6.0f, 1.0);
-            to   = CGColorMakeWithHSV( x / 9.0, 1.0, y / 6.0f);
+            name = "HSV";  // HSV / 10 (sic!)
+            from = CGColorMakeWithHSV( x / 10.0, y / 6.0f, 1.0);
+            to   = CGColorMakeWithHSV( x / 10.0, 1.0, y / 6.0f);
          }
          rect = grid[ y][ x];
 

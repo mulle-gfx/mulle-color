@@ -20,4 +20,6 @@ src/main-hardcoded-colors.m
 src/main-hsb.m
 src/main-hsl.m
 src/main-hsv.m
+src/main-interpolate.m
+src/main-rainbow.m
 )

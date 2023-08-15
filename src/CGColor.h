@@ -281,6 +281,7 @@ static inline CGColor   CGColorMakeWithHSLAComponents( float hsla[ 4])
 
 // Returns color value specified by hue, saturation and lightness.
 // HSL values are all in range [0..1], alpha will be set to 1.0.
+// 1.0 and 0.0 are the same hue though !
 static inline CGColor   CGColorMakeWithHSL( float h, float s, float l)
 {
    return( CGColorMakeWithHSLA( h, s, l, 1.0));
@@ -295,6 +296,7 @@ static inline CGColor   CGColorMakeWithHSLComponents( float hsl[ 3])
 
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
+// 1.0 and 0.0 are the same hue though !
 MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a);
 
@@ -305,6 +307,7 @@ static inline CGColor   CGColorMakeWithHSVAComponents( float hsva[ 4])
 
 
 // HSL values are all in range [0..1], alpha will be set to 1.0.
+// 1.0 and 0.0 are the same hue though !
 static inline CGColor   CGColorMakeWithHSV( float h, float s, float v)
 {
    return( CGColorMakeWithHSVA( h, s, v, 1.0));
@@ -318,6 +321,7 @@ static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3])
 
 
 // float values are clamped down in HSBA (!) (but not in HSVA)
+// 1.0 and 0.0 are the same hue though !
 MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorMakeWithHSBA( float h, float s, float b, float a);
 
@@ -425,12 +429,12 @@ static inline CGColor   CGColorMakeWithGrayByte( unsigned char gray)
 }
 
 
-static inline CGColor   CGColorMakeWithGrayA( float gray, float alpha)
+static inline CGColor   CGColorMakeWithGrayAlpha( float gray, float alpha)
 {
    return( CGColorMakeWithRGBA( gray, gray, gray, alpha));
 }
 
-static inline CGColor   CGColorMakeWithGrayABytes( unsigned char gray, unsigned char alpha)
+static inline CGColor   CGColorMakeWithGrayAlphaBytes( unsigned char gray, unsigned char alpha)
 {
    return( CGColorMakeWithRGBABytes( gray, gray, gray, alpha));
 }
@@ -485,15 +489,16 @@ static inline float   CGColorGetAlpha( CGColor color)
 //
 // uses HSBA to dim
 //
-CGColor   CGColorByDimming( CGColor color, float value);
+CGColor   CGColorDim( CGColor color, float value);
 
-static inline CGColor   CGColorByBrightening( CGColor color, float value)
+
+static inline CGColor   CGColorLighten( CGColor color, float value)
 {
-   return( CGColorByDimming( color, -value));
+   return( CGColorDim( color, -value));
 }
 
 
-static inline CGColor   CGColorByInvertingRGB( CGColor color)
+static inline CGColor   CGColorInvertRGB( CGColor color)
 {
    return( CGColorMakeWithRGBA( 1.0 - color.r, 
                                 1.0 - color.g, 
@@ -502,7 +507,7 @@ static inline CGColor   CGColorByInvertingRGB( CGColor color)
 }
 
 
-static inline CGColor   CGColorByInvertingRGBA( CGColor color)
+static inline CGColor   CGColorInvertRGBA( CGColor color)
 {
    return( CGColorMakeWithRGBA( 1.0 - color.r, 
                                 1.0 - color.g, 
@@ -550,21 +555,28 @@ static inline int   CGColorIsOpaque( CGColor color)
 }
 
 
-static inline CGColor   CGColorByAddingAlpha( CGColor color, float alpha)
+static inline CGColor   CGColorBySettingAlpha( CGColor color, float alpha)
+{
+   color.a = alpha;
+   return( color);
+}
+
+
+static inline CGColor   CGColorAddAlpha( CGColor color, float alpha)
 {
    color.a += alpha;
    return( color);
 }
 
 
-static inline CGColor   CGColorBySubtractingAlpha( CGColor color, float alpha)
+static inline CGColor   CGColorSubtractAlpha( CGColor color, float alpha)
 {
    color.a -= alpha;
    return( color);
 }
 
 
-static inline CGColor   CGColorByMultiplyingAlpha( CGColor color, float alpha)
+static inline CGColor   CGColorMultiplyAlpha( CGColor color, float alpha)
 {
    color.a *= alpha;
    return( color);
@@ -750,10 +762,28 @@ static inline CGColor   CGColorMakeWheat( void)                { return( CGColor
 static inline CGColor   CGColorMakeWhite( void)                { return( CGColorMakeWithHexColor( 0xffffffff)); }
 static inline CGColor   CGColorMakeWhiteSmoke( void)           { return( CGColorMakeWithHexColor( 0xf5f5f5ff)); }
 static inline CGColor   CGColorMakeYellow( void)               { return( CGColorMakeWithHexColor( 0xffff00ff)); }
-static inline CGColor   CGColorMakeYellowGreen( void)          { return( CGColorMakeWithHexColor( 0x9acd32FF)); }
+static inline CGColor   CGColorMakeYellowGreen( void)          { return( CGColorMakeWithHexColor( 0x9acd32ff)); }
 
 static inline CGColor   CGColorMakeTransparent( void)          { return( CGColorMakeWithHexColor( 0x00000000)); }
 static inline CGColor   CGColorMakeClear( void)                { return( CGColorMakeWithHexColor( 0x00000000)); }
+
+static inline CGColor   CGColorMakePersianBlue( void)          { return( CGColorMakeWithHexColor( 0x005ca9ff)); }
+
+static inline CGColor   CGColorMakeAlizarinCrimson( void)      { return( CGColorMakeWithHexColor( 0x4e1500ff)); }
+static inline CGColor   CGColorMakeBrightRed( void)            { return( CGColorMakeWithHexColor( 0xdb0000ff)); }
+static inline CGColor   CGColorMakeCadmiumYellow( void)        { return( CGColorMakeWithHexColor( 0xffec00ff)); }
+static inline CGColor   CGColorMakeDarkSienna( void)           { return( CGColorMakeWithHexColor( 0x5f2e1fff)); }
+static inline CGColor   CGColorMakeIndianYellow( void)         { return( CGColorMakeWithHexColor( 0xffb800ff)); }
+static inline CGColor   CGColorMakeMidnightBlack( void)        { return( CGColorMakeWithHexColor( 0x000000ff)); }
+static inline CGColor   CGColorMakePhthaloBlue( void)          { return( CGColorMakeWithHexColor( 0x0c0040ff)); }
+static inline CGColor   CGColorMakePhthaloGreen( void)         { return( CGColorMakeWithHexColor( 0x102e3cff)); }
+static inline CGColor   CGColorMakePrussianBlue( void)         { return( CGColorMakeWithHexColor( 0x021e44ff)); }
+static inline CGColor   CGColorMakeSapGreen( void)             { return( CGColorMakeWithHexColor( 0x0a3410ff)); }
+static inline CGColor   CGColorMakeTitaniumWhite( void)        { return( CGColorMakeWithHexColor( 0xffffffff)); }
+static inline CGColor   CGColorMakeVanDykeBrown( void)         { return( CGColorMakeWithHexColor( 0x221b15ff)); }
+static inline CGColor   CGColorMakeYellowOchre( void)          { return( CGColorMakeWithHexColor( 0xc79b00ff)); }
+
+
 
 // TODO: Crayon ColorNamesm?
 // 
@@ -963,9 +993,25 @@ static inline CGColor   CGColorMakeClear( void)                { return( CGColor
 #define CGColorDataWhite                CGColorDataWithHexColor( 0xffffffff)
 #define CGColorDataWhiteSmoke           CGColorDataWithHexColor( 0xf5f5f5ff)
 #define CGColorDataYellow               CGColorDataWithHexColor( 0xffff00ff)
-#define CGColorDataYellowGreen          CGColorDataWithHexColor( 0x9acd32FF)
+#define CGColorDataYellowGreen          CGColorDataWithHexColor( 0x9acd32ff)
 
 #define CGColorDataTransparent          CGColorDataWithHexColor( 0x00000000)
 #define CGColorDataClear                CGColorDataWithHexColor( 0x00000000)
+
+#define CGColorDataPersianBlue          CGColorDataWithHexColor( 0x005ca9ff)
+
+#define CGColorDataAlizarinCrimson      CGColorDataWithHexColor( 0x4e1500ff)
+#define CGColorDataBrightRed            CGColorDataWithHexColor( 0xdb0000ff)
+#define CGColorDataCadmiumYellow        CGColorDataWithHexColor( 0xffec00ff)
+#define CGColorDataDarkSienna           CGColorDataWithHexColor( 0x5f2e1fff)
+#define CGColorDataIndianYellow         CGColorDataWithHexColor( 0xffb800ff)
+#define CGColorDataMidnightBlack        CGColorDataWithHexColor( 0x000000ff)
+#define CGColorDataPhthaloBlue          CGColorDataWithHexColor( 0x0c0040ff)
+#define CGColorDataPhthaloGreen         CGColorDataWithHexColor( 0x102e3cff)
+#define CGColorDataPrussianBlue         CGColorDataWithHexColor( 0x021e44ff)
+#define CGColorDataSapGreen             CGColorDataWithHexColor( 0x0a3410ff)
+#define CGColorDataTitaniumWhite        CGColorDataWithHexColor( 0xffffffff)
+#define CGColorDataVanDykeBrown         CGColorDataWithHexColor( 0x221b15ff)
+#define CGColorDataYellowOchre          CGColorDataWithHexColor( 0xc79b00ff)
 
 #endif

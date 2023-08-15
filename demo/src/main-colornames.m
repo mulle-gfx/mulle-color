@@ -25,65 +25,72 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    canvas = MulleEdgeInsetsInsetRect( MulleEdgeInsetsMake( 14, 14, 14, 14), canvas);
 
    n = CGColorGetCommonNames( 0, NULL);
-   mulle_flexarray_define( names, char *, 16, n);
-   CGColorGetCommonNames( n, names);
+   mulle_flexarray_do( names, char *, 16, n)
+   {
+      CGColorGetCommonNames( n, names);
 
-   CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
+      CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
 
-   nRows = (n + (COLUMNS - 1)) / COLUMNS;
-   mulle_flexarray_define( grid, CGRect, 16, nRows * COLUMNS);
-
-   for( i = 0; i < COLUMNS; i++)
-      CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
-
-   [context useFontWithNameUTF8String:"sans"];
-
-   vg = CGContextGetNVGContext( context);
-   nvgFontSize( vg, 11);
-   nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
-
-   i  = 0;
-   for( y = 0; y < nRows; y++)
-      for( x = 0; x < COLUMNS; x++)
+      nRows = (n + (COLUMNS - 1)) / COLUMNS;
+      mulle_flexarray_do( grid, CGRect, 16, nRows * COLUMNS)
       {
-         if( i < n)
+         for( i = 0; i < COLUMNS; i++)
+            CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
+
+         [context useFontWithNameUTF8String:"sans"];
+
+         vg = CGContextGetNVGContext( context);
+         nvgFontSize( vg, 11);
+         nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
+
+         i  = 0;
+         for( y = 0; y < nRows; y++)
          {
-            rect   = grid[ x * nRows + y];   // sic
+            for( x = 0; x < COLUMNS; x++)
+            {
+               if( i < n)
+               {
+                  rect   = grid[ x * nRows + y];   // sic
 
-            square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
-            color  = CGColorMakeWithUTF8String( names[ i]);
+                  square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
+                  color  = CGColorMakeWithUTF8String( names[ i]);
 
-            nvgBeginPath( vg);
-            nvgRect( vg, square.origin.x, square.origin.y, square.size.width, square.size.height);
-            nvgFillColor( vg, color);
-            nvgFill( vg);
+                  nvgBeginPath( vg);
+                  nvgRect( vg, square.origin.x, square.origin.y, square.size.width, square.size.height);
+                  nvgFillColor( vg, color);
+                  nvgFill( vg);
+               }
+               ++i;
+            }
          }
-         ++i;
-      }
 
-   i  = 0;
-   for( y = 0; y < nRows; y++)
-      for( x = 0; x < COLUMNS; x++)
-      {
-         if( i < n)
+         i  = 0;
+         for( y = 0; y < nRows; y++)
          {
-            rect   = grid[ x * nRows + y];   // sic
+            for( x = 0; x < COLUMNS; x++)
+            {
+               if( i < n)
+               {
+                  rect   = grid[ x * nRows + y];   // sic
 
-            square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
-            color  = CGColorMakeWithUTF8String( names[ i]);
+                  square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
+                  color  = CGColorMakeWithUTF8String( names[ i]);
 
-            luminance = CGColorGetGray( color);
-            fprintf( stderr, "%s: %g %s\n", names[ i], luminance, CGColorUTF8String( color));
+                  luminance = CGColorGetGray( color);
+                  fprintf( stderr, "%s: %g %s\n", names[ i], luminance, CGColorUTF8String( color));
 
-            if( luminance > 0.33)
-               nvgTextColor( vg, [UIColor blackColor], color);
-            else
-               nvgTextColor( vg, [UIColor whiteColor], color);
+                  if( luminance > 0.33)
+                     nvgTextColor( vg, [UIColor blackColor], color);
+                  else
+                     nvgTextColor( vg, [UIColor whiteColor], color);
 
-            nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, names[ i], NULL);
+                  nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, names[ i], NULL);
+               }
+               ++i;
+            }
          }
-         ++i;
       }
+   }
 }
 
 

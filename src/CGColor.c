@@ -8,19 +8,10 @@
 #include <assert.h>
 #include <math.h>
 
-// this doesn't exist usually (or name it M_2_PI_f ??)
-
-// This is from MulleCA, should be in mulle-math, but we don't have it yet
-#ifndef M_PI_f
-# define M_PI_f   ((float) 3.141592653589793238462643383279502884L)
-#endif
-
-#ifndef M_PI_2f
-# define M_PI_2f  ((float) (3.141592653589793238462643383279502884L / 2.0))
-#endif
-
-// this doesn't exist usually (or name it M_2_PI_f ??)
+// This is from mulle-geometry, should be in mulle-math, but we don't have it yet
+#ifndef CA_2xPI
 #define CA_2xPI   ((float) (3.141592653589793238462643383279502884L * 2.0))
+#endif
 
 // all colors will have alpha set to 0xFF
 // unknown is all zero
@@ -319,9 +310,10 @@ static inline   int  dehex( char c)
 
 
 //
+// https://developer.mozilla.org/en-US/docs/Web/CSS/color_value
+//
 // returns non-normalized floats
 // rgb are 0-255, alpha is normalized 0-1 (NOT MY IDEA!!)
-// https://developer.mozilla.org/en-US/docs/Web/CSS/color_value
 // in rgba pass the "max" values (i.e. 255,255,255,1 for RGBA
 // and 360,100,100,1 for HSLA)
 static inline int  decode_hsla_array( char *s, float hsla[ 4], unsigned int n)
@@ -376,7 +368,7 @@ static inline int  decode_hsla_array( char *s, float hsla[ 4], unsigned int n)
             if( i || strncmp( end, "grad", 4))
                return( -1);
             // only for h
-            hsla[ i]  = hsla[ i] / 400.0 * max[ i];
+            hsla[ i]  = (hsla[ i] / 400.0) * max[ i];
             end       = end + 4;
             break;
 
@@ -384,7 +376,7 @@ static inline int  decode_hsla_array( char *s, float hsla[ 4], unsigned int n)
             if( i || strncmp( end, "rad", 3))
                return( -1);
             // only for h
-            hsla[ i] = hsla[ i] / (2 * CA_2xPI) * max[ i];
+            hsla[ i] = (hsla[ i] / CA_2xPI) * max[ i];
             end      = end + 3;
             break;
          }
@@ -501,12 +493,13 @@ static inline float   cg__clampf( float a)
 }
 
 
+
 static inline float   cg__absmodf( float a, float b)
 {
    float   c;
 
-   c = fmodf(a, b);
-   return( c < 0 ? c + b : c);
+   c = fmodf( a, b);
+   return( c < 0 ? c + b : c); // (c != 0.0 || a == 0.0) ? c : b);
 }
 
 
@@ -791,7 +784,6 @@ void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4])
 }
 
 
-// TODO: check this
 CGColor   CGColorMakeWithHSBA( float h, float s, float l, float a)
 {
    h = cg__absmodf( h, 1.0);
@@ -864,7 +856,7 @@ void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4])
 }
 
 
-CGColor   CGColorByDimming( CGColor color, float value)
+CGColor   CGColorDim( CGColor color, float value)
 {
    float   hsba[ 4];
 

@@ -3,6 +3,23 @@
 #include "CGColorDiff.h"
 
 
+
+CGColor   CGColorAddDiff( CGColor color, CGColorDiff diff)
+{
+   float   hsba[ 4];
+
+   CGColorGetHSBAComponents( color, hsba);
+
+   hsba[ 0] += diff.v[ 0];
+   hsba[ 1] += diff.v[ 1];
+   hsba[ 2] += diff.v[ 2];
+   hsba[ 3] += diff.v[ 3];
+
+   return( CGColorMakeWithHSBAComponents( hsba));
+}
+
+
+
 #ifndef CAInterpolateAdditive
 # define CAInterpolateAdditive( start, end, x) \
    ( (x) * ((end) - (start)) )
@@ -32,21 +49,6 @@ CGColor   CGColorMakeWithInterpolatedHSBAComponents( float hsba_start[ 4],
 }
 
 
-CGColor   CGColorAddDiff( CGColor color, CGColorDiff diff)
-{
-   float   hsba[ 4];
-
-   CGColorGetHSBAComponents( color, hsba);
-
-   hsba[ 0] += diff.v[ 0];
-   hsba[ 1] += diff.v[ 1];
-   hsba[ 2] += diff.v[ 2];
-   hsba[ 3] += diff.v[ 3];
-
-   return( CGColorMakeWithHSBAComponents( hsba));
-}
-
-
 CGColor   CGColorInterpolate( CGColor start, CGColor end, double x)
 {
    float  startHSBA[ 4];
@@ -57,7 +59,8 @@ CGColor   CGColorInterpolate( CGColor start, CGColor end, double x)
    CGColorGetHSBAComponents( start, startHSBA);
    CGColorGetHSBAComponents( end, endHSBA);
 
-   CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
+   if( x > 0.0 && x < 1.0)
+      CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
    return( CGColorMakeWithInterpolatedHSBAComponents( startHSBA, endHSBA, x));
 }
 
@@ -71,7 +74,8 @@ CGColorDiff   CGColorInterpolateAdditive( CGColor start, CGColor end, double x)
    CGColorGetHSBAComponents( start, startHSBA);
    CGColorGetHSBAComponents( end, endHSBA);
 
-   CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
+   if( x > 0.0 && x < 1.0)
+      CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
 
    diff.v[ 0] = CAInterpolateAdditive( startHSBA[ 0], endHSBA[ 0], x);
    diff.v[ 1] = CAInterpolateAdditive( startHSBA[ 1], endHSBA[ 1], x);

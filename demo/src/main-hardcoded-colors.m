@@ -528,7 +528,7 @@ static void   drawStuff( CALayer *layer, CGContext *context)
          draggedColor     = color_table[ i].value;
          draggedRowColumn = currentRowColumn;
          [self setNeedsDisplay];
-         [[self window] setDefaultCursor:[UIApp cursorWithStandardShape:UICursorDrag]];
+         [[self window] setCursor:[UIApp cursorWithStandardShape:UICursorDrag]];
          fprintf( stderr, "index: %tu drag: %td/%td\n", i, draggedRowColumn.x, draggedRowColumn.y);
       }
    }
@@ -568,7 +568,7 @@ static void   drawStuff( CALayer *layer, CGContext *context)
          color_table_move( i, j);
       }
 
-      [[self window] setDefaultCursor:NULL];
+      [[self window] setCursor:NULL];
    }
    // redraw on error also
    // reset irregardless
@@ -592,7 +592,7 @@ int   main( int argc, char *argv[])
 {
    UIApplication   *app;
    UIWindow        *window;
-   UIWindowPlane   *contentPlane;
+   UIView          *contentView;
    ColorView       *colorView;
    FILE            *fp;
 
@@ -610,11 +610,11 @@ int   main( int argc, char *argv[])
       window       = [UIWindow windowWithFrame:CGRectMake( 0, 0, 800, 600)
                                titleUTF8String:"Demo"
                                      styleMask:UIWindowStyleMaskDefault & ~UIWindowStyleRetained];
-      contentPlane = [window contentPlane];
-      colorView    = [ColorView viewWithFrame:CGRectInset( [contentPlane contentRect], 10, 10)];
+      contentView = [window contentView];
+      colorView   = [ColorView viewWithFrame:CGRectInset( [contentView contentRect], 10, 10)];
       [colorView setMargins:MulleEdgeInsetsMake( 10, 10, 10, 10)];
       [colorView setAutoresizingMask:UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight];
-      [contentPlane addSubview:colorView];
+      [contentView addSubview:colorView];
       [app addWindow:window];
    }
    return( [app run]);
