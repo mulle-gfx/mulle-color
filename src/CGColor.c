@@ -711,16 +711,15 @@ CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a)
 
    assert( h >= 0.0 && h <= 1.0);
    assert( s >= 0.0 && s <= 1.0);
-   assert( v >= 0.0 && v <= 1.0);
    assert( a >= 0.0 && a <= 1.0);
 
   //  h = 360.0 * h;
 
-   i = floor( h * 6);
-   f = h * 6 - i;
-   p = v * (1 - s);
-   q = v * (1 - f * s);
-   t = v * (1 - (1 - f) * s);
+   i = floorf( h * 6.0f);
+   f = h * 6.0f - i;
+   p = v * (1.0f - s);
+   q = v * (1.0f - f * s);
+   t = v * (1.0f - (1.0f - f) * s);
 
    switch( (int) i % 6)
    {
@@ -732,6 +731,10 @@ CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a)
    default : r = v; g = p; b = q; break;
    }
 
+   r = cg__clampf( r);
+   g = cg__clampf( g);
+   b = cg__clampf( b);
+
    return( CGColorMakeWithRGBA( r, g, b, a));
 }
 
@@ -739,16 +742,16 @@ CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a)
 // https://stackoverflow.com/questions/17242144/javascript-convert-hsb-hsv-color-to-rgb-accurately/54024653#54024653
 void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4])
 {
-   double   r;
-   double   g;
-   double   b;
+   float   r;
+   float   g;
+   float   b;
 
-   double   max;
-   double   min;
-   double   d;
-   double   s;
-   double   v;
-   double   h;
+   float   max;
+   float   min;
+   float   d;
+   float   s;
+   float   v;
+   float   h;
 
    r = color.r;
    g = color.g;
@@ -761,21 +764,21 @@ void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4])
                : (g < b ? g : b);
 
    d = max - min;
-   s = (max == 0.0 ? 0 : d / max);
+   s = (max == 0.0f ? 0.0f : d / max);
    v = max;
 
    if( max == min)
-      h = 0;
+      h = 0.0f;
    else
    {
       if( max == r)
-         h = (g - b) + d * (g < b ? 6: 0);
+         h = (g - b) + d * (g < b ? 6.0f : 0.0f);
       else
          if( max == g)
-            h = (b - r) + d * 2;
+            h = (b - r) + d * 2.0f;
          else
-            h = (r - g) + d * 4;
-      h /= 6 * d;
+            h = (r - g) + d * 4.0f;
+      h /= 6.0f * d;
    }
    hsva[ 0] = h;
    hsva[ 1] = s;
@@ -806,15 +809,15 @@ CGColor   CGColorMakeWithHSBA( float h, float s, float l, float a)
  */
 void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4])
 {
-   double   max;
-   double   min;
-   double   h;
-   double   s;
-   double   l;
-   double   d;
-   double   r;
-   double   g;
-   double   b;
+   float   max;
+   float   min;
+   float   h;
+   float   s;
+   float   l;
+   float   d;
+   float   r;
+   float   g;
+   float   b;
 
    r = color.r;
    g = color.g;
@@ -827,26 +830,26 @@ void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4])
                : (g < b ? g : b);
 
 
-   l = (max + min) / 2;
+   l = (max + min) / 2.0f;
 
    if( max == min)
    {
-      h = s = 0; // achromatic
+      h = s = 0.0f; // achromatic
    }
    else
    {
       d = max - min;
-      s = l > 0.5 ? d / (2 - max - min)
+      s = l > 0.5f ? d / (2.0f - max - min)
                   : d / (max + min);
 
       if( max == r)
-         h = (g - b) / d + (g < b ? 6 : 0);
+         h = (g - b) / d + (g < b ? 6.0f : 0.0f);
       else
          if( max == g)
-            h = (b - r) / d + 2;
+            h = (b - r) / d + 2.0f;
          else
-            h = (r - g) / d + 4;
-      h /= 6;
+            h = (r - g) / d + 4.0f;
+      h /= 6.0f;
    }
 
   hsla[ 0] = h;
@@ -858,11 +861,11 @@ void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4])
 
 CGColor   CGColorDim( CGColor color, float value)
 {
-   float   hsba[ 4];
+   float   hsla[ 4];
 
-   CGColorGetHSBAComponents( color, hsba);
-   hsba[ 2] = cg__clampf( hsba[ 2] - value);
-   return( CGColorMakeWithHSBA( hsba[ 0], hsba[ 1], hsba[ 2], hsba[ 3]));
+   CGColorGetHSLAComponents( color, hsla);
+   hsla[ 2] = cg__clampf( hsla[ 2] - value);
+   return( CGColorMakeWithHSLA( hsla[ 0], hsla[ 1], hsla[ 2], hsla[ 3]));
 }
 
 
@@ -903,8 +906,8 @@ static inline float   polarAngle( float x, float y)
 //
 void  CGColorGetOKLabComponents( CGColor color, float rgba[ 4])
 {
-   float l, m, s;
-   float l_, m_, s_;
+   float   l, m, s;
+   float   l_, m_, s_;
 
    l  = 0.4122214708f * color.r + 0.5363325363f * color.g + 0.0514459929f * color.b;
    m  = 0.2119034982f * color.r + 0.6806995451f * color.g + 0.1073969566f * color.b;

@@ -81,7 +81,8 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    [context useFontWithNameUTF8String:"sans"];
    nvgFontSize( vg, 32);
    nvgFontBlur( vg, 3.0);
-   nvgTextColor( vg, [UIColor whiteColor], [UIColor darkGrayColor]);
+   nvgTextColor( vg, [UIColor whiteColor]);
+   nvgTextBackgroundColor( vg, [UIColor whiteColor]);
    nvgText( vg, 20, CGRectGetMaxY( canvas) - 60, name, NULL);
 }
 

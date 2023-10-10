@@ -80,9 +80,10 @@ static void   drawStuff( CALayer *layer, CGContext *context)
                   fprintf( stderr, "%s: %g %s\n", names[ i], luminance, CGColorUTF8String( color));
 
                   if( luminance > 0.33)
-                     nvgTextColor( vg, [UIColor blackColor], color);
+                     nvgTextColor( vg, [UIColor blackColor]);
                   else
-                     nvgTextColor( vg, [UIColor whiteColor], color);
+                     nvgTextColor( vg, [UIColor whiteColor]);
+                  nvgTextBackgroundColor( vg, color);
 
                   nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, names[ i], NULL);
                }

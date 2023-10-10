@@ -345,12 +345,11 @@ static void   drawColorText( struct NVGcontext *vg, CGRect rect, NSUInteger i)
    color  = CGColorMakeWithHexColor( color_table[ i].value);
 
    luminance = CGColorGetGray( color);
-
    if( luminance > 0.33)
-      nvgTextColor( vg, [UIColor blackColor], color);
+      nvgTextColor( vg, [UIColor blackColor]);
    else
-      nvgTextColor( vg, [UIColor whiteColor], color);
-
+      nvgTextColor( vg, [UIColor whiteColor]);
+   nvgTextBackgroundColor( vg, color);
    nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, color_table[ i].name, NULL);
 }
 
@@ -449,18 +448,12 @@ static void   drawGrid( struct NVGcontext *vg,
 }
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CALayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
-   CGRect              square;
-   CGRect              columns[ COLUMNS];
    CGRect              grid[ COLUMNS][ ROWS];
-   NSUInteger          i;
-   NSUInteger          x, y;
    CGRect              rect;
-   CGColor             color;
-   NSUInteger          n;
    NSUInteger          draggedColorIndex;
 
    MulleUICLog( "#%@", layer);
@@ -495,6 +488,8 @@ static void   drawStuff( CALayer *layer, CGContext *context)
       drawColorRect( vg, rect, draggedColorIndex);
       drawColorText( vg, rect, draggedColorIndex);
    }
+
+   return( YES);
 }
 
 

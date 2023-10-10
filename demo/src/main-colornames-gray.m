@@ -24,7 +24,6 @@ static void   drawStuff( CALayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
-   CGRect              square;
    CGRect              columns[ COLUMNS];
    NSUInteger          i;
    NSUInteger          x, y;
@@ -32,7 +31,6 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    CGColor             color;
    NSUInteger          n;
    NSUInteger          nRows;
-   char                *name;
    char                buf[ 64];
    float               gray;
 
@@ -92,9 +90,10 @@ static void   drawStuff( CALayer *layer, CGContext *context)
                   nvgFill( vg);
 
                   if( gray > 0.33)
-                     nvgTextColor( vg, [UIColor blackColor], CGColorMakeWithGray( gray));
+                     nvgTextColor( vg, [UIColor blackColor]);
                   else
-                     nvgTextColor( vg, [UIColor whiteColor], CGColorMakeWithGray( gray));
+                     nvgTextColor( vg, [UIColor whiteColor]);
+                  nvgTextBackgroundColor( vg, CGColorMakeWithGray( gray));
 
                   sprintf( buf, "%.3f", gray);
                   nvgText( vg, CGRectGetMaxX( rect) - 2, CGRectGetMaxY( rect) -2, buf, NULL);

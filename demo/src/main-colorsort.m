@@ -50,8 +50,7 @@ static int   compare_color( const void *a, const void *b)
 
 int   main( int argc, char *argv[])
 {
-   UIApplication   *app;
-   NSUInteger      x, y;
+   NSUInteger   x, y;
 
    for( y = 0; y < COLORS_H; y++)
       for( x = 0; x < COLORS_W; x++)

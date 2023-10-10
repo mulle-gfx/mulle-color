@@ -11,6 +11,7 @@ endif()
 # contents selected with patternfile ??-source--sources
 #
 set( SOURCES
+src/main-brighten.m
 src/main-colornames-gray.m
 src/main-colornames.m
 src/main-colornames-sorted.m

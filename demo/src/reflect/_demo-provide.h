@@ -9,4 +9,11 @@
  *
  *      mulle-sde environment set MULLE_MATCH_TO_C_RUN DISABLE
  */
+#ifndef demo_provide_h__
+#define demo_provide_h__
+
+
 #include "demo-version.h"
+
+
+#endif
