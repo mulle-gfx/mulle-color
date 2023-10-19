@@ -18,7 +18,9 @@ src
 # contents selected with patternfile ??-header--public-headers
 #
 set( PUBLIC_HEADERS
+src/CGColorConstants.h
 src/CGColorDiff.h
+src/CGColorNames.h
 src/CGColor.h
 src/mulle-color.h
 )

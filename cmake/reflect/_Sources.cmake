@@ -13,5 +13,6 @@ endif()
 set( SOURCES
 src/CGColorDiff.c
 src/CGColor.c
+src/CGGolorNames.c
 src/mulle-color.c
 )

@@ -12,7 +12,7 @@ struct mulle_cstringuint32pair
 
 //
 // removed duplicates from this table and presorted by RGB
-//
+// This does NOT contain non-standard alizarincrimson and other extensions
 static struct mulle_cstringuint32pair   color_table[] =
 {
    { 0x000000ff, "black"                 },
@@ -189,8 +189,6 @@ static void   color_table_parse( FILE *fp)
 }
 
 
-
-
 static void   color_table_validate( void)
 {
    NSUInteger   i;
@@ -198,6 +196,7 @@ static void   color_table_validate( void)
    for( i = 0; i < n_color_table - 1; i++)
       assert( color_table[ i].value != color_table[ i + 1].value);
 }
+
 
 static char   *color_table_get_name( NSUInteger i)
 {

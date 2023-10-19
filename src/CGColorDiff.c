@@ -1,7 +1,9 @@
+#define MULLE_CG_INCLUDE_BARE
+
 #define _GNU_SOURCE
 
+#include "CGColor.h"
 #include "CGColorDiff.h"
-
 
 
 CGColor   CGColorAddDiff( CGColor color, CGColorDiff diff)

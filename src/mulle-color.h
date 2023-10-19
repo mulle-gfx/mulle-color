@@ -31,8 +31,13 @@ static inline unsigned int   mulle_color_get_version_patch( void)
 
 
 #include "CGColor.h"
+#include "CGColorConstants.h"
 #include "CGColorDiff.h"
+#include "CGColorNames.h"
 
+// MEMO: if you remove or add headers, update "clib.json" and then run
+//       `mulle-sde clean -g` in MulleCG to get new symlinks
+//        in MulleCG/src/mulle-color
 
 
 

@@ -8,8 +8,11 @@
    "src" : [
       "src/CGColor.c",
       "src/CGColor.h",
+      "src/CGColorConstants.h",
       "src/CGColorDiff.c",
       "src/CGColorDiff.h",
+      "src/CGColorNames.h",
+      "src/CGGolorNames.c",
       "src/mulle-color.c",
       "src/mulle-color.h"
    ],
