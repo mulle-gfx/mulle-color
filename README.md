@@ -75,9 +75,10 @@ storage.
 
 
 
+
 | Release Version                                       | Release Notes
 |-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-color.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-color/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-color/actions)| [RELEASENOTES](RELEASENOTES.md) |
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-color.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-color/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-color/actions) | [RELEASENOTES](RELEASENOTES.md) |
 
 
 
@@ -151,7 +152,7 @@ cmake --install build --config Release
 
 ## Author
 
-[Nat!](https://mulle-kybernetik.com/weblog) for Mulle kybernetiK
+[Nat!](https://mulle-kybernetik.com/weblog) for Mulle kybernetiK  
 
 
 

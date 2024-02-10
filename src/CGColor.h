@@ -1,8 +1,6 @@
 #ifndef cg_color_h__
 #define cg_color_h__
 
-#include <stdint.h>
-
 //
 // hopefully get nanovg header here for struct NVGcolor from MulleCG
 //
@@ -12,7 +10,7 @@
 # endif
 #endif
 
-#include <mulle-c11/mulle-c11.h>  // if include not there
+#include <mulle-gfx/mulle-gfx.h>  // if include not there
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
@@ -72,12 +70,6 @@ typedef struct NVGcolor   CGColor;
 // https://bottosson.github.io/posts/colorwrong/
 //
 
-//
-// the CGHexColor is uintptr_t sized for later use as NSUInteger
-//
-typedef uintptr_t   CGHexColor;
-
-
 typedef void        *CGColorSpace;  // unsure yet, probably an enum later on
 
 
@@ -94,50 +86,6 @@ typedef void        *CGColorSpace;  // unsure yet, probably an enum later on
 //{
 //   return( (NSUInteger) color);
 //}
-
-//
-// TODO: clarify that Make builds non-scalars, so this should be just
-// CGHexColor() or ?
-//
-static inline CGHexColor   CGHexColorMake( float r, float g, float b, float a)
-{
-   assert( r >= 0.0 && r <= 1.0);
-   assert( g >= 0.0 && g <= 1.0);
-   assert( b >= 0.0 && b <= 1.0);
-   assert( a >= 0.0 && a <= 1.0);
-
-   return( ((uint32_t) (0xFF * r) << 24) |
-           ((uint32_t) (0xFF * g) << 16) |
-           ((uint32_t) (0xFF * b) << 8) |
-           ((uint32_t) (0xFF * a)));
-}
-
-
-static inline CGHexColor   CGHexColorMakeWithRGBA( float r, float g, float b, float a)
-{
-   assert( r >= 0.0 && r <= 1.0);
-   assert( g >= 0.0 && g <= 1.0);
-   assert( b >= 0.0 && b <= 1.0);
-   assert( a >= 0.0 && a <= 1.0);
-
-   return( ((uint32_t) (0xFF * r) << 24) |
-           ((uint32_t) (0xFF * g) << 16) |
-           ((uint32_t) (0xFF * b) << 8) |
-           ((uint32_t) (0xFF * a)));
-}
-
-
-static inline CGHexColor   CGHexColorMakeWithColor( CGColor color)
-{
-   return( CGHexColorMakeWithRGBA( color.r, color.g, color.b, color.a));
-}
-
-
-static inline CGHexColor   CGHexColorMakeWithRGBAComponents( float rgba[ 4])
-{
-   return( CGHexColorMakeWithRGBA( rgba[ 0], rgba[ 1], rgba[ 2], rgba[ 3]));
-}
-
 
 static inline CGColor   CGColorMake( float r, float g, float b, float a)
 {
@@ -532,6 +480,25 @@ static inline CGColor   CGColorSuggestTextColor( CGColor color)
            ? CGColorMake( 0.0f, 0.0f, 0.0f, 1.0f)
            : CGColorMake( 1.0f, 1.0f, 1.0f, 1.0f));
 }
+
+
+static inline CGColor   CGColorEnsureContrastWithColor( CGColor color, CGColor otherColor)
+{
+   float   gray;
+   float   otherGray;
+   float   diff;
+
+   gray      = CGColorGetGray( color);
+   otherGray = CGColorGetGray( otherColor);
+   diff      = fabsf( gray - otherGray);
+   if( diff < 0.25)
+      return( color);
+
+   if( otherGray > gray)
+      return( CGColorDim( color, 0.25 - diff));
+   return( CGColorLighten( color, 0.25 - diff));
+}
+
 
 //
 // TODO: explain why this is / 65536 and not / 32676

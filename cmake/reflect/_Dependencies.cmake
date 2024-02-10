@@ -12,69 +12,69 @@ if( MULLE_TRACE_INCLUDE)
 endif()
 
 #
-# Generated from sourcetree: 82A4A413-2858-46D6-85A5-945F71CD86E4;mulle-core;no-all-load,no-cmake-loader,no-cmake-searchpath,no-import,no-singlephase;
-# Disable with : `mulle-sourcetree mark mulle-core no-link`
-# Disable for this platform: `mulle-sourcetree mark mulle-core no-cmake-platform-${MULLE_UNAME}`
-# Disable for a sdk: `mulle-sourcetree mark mulle-core no-cmake-sdk-<name>`
+# Generated from sourcetree: 81259428-49D1-47B2-90CE-28138AC7BE93;mulle-gfx;no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;
+# Disable with : `mulle-sourcetree mark mulle-gfx no-link`
+# Disable for this platform: `mulle-sourcetree mark mulle-gfx no-cmake-platform-${MULLE_UNAME}`
+# Disable for a sdk: `mulle-sourcetree mark mulle-gfx no-cmake-sdk-<name>`
 #
-if( NOT MULLE_CORE_LIBRARY)
-   find_library( MULLE_CORE_LIBRARY NAMES
-      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
-      mulle-core
+if( NOT MULLE__GFX_LIBRARY)
+   find_library( MULLE__GFX_LIBRARY NAMES
+      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-gfx${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+      ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-gfx${CMAKE_STATIC_LIBRARY_SUFFIX}
+      mulle-gfx
       NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH
    )
-   if( NOT MULLE_CORE_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
-      find_library( MULLE_CORE_LIBRARY NAMES
-         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
-         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-core${CMAKE_STATIC_LIBRARY_SUFFIX}
-         mulle-core
+   if( NOT MULLE__GFX_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      find_library( MULLE__GFX_LIBRARY NAMES
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-gfx${CMAKE_DEBUG_POSTFIX}${CMAKE_STATIC_LIBRARY_SUFFIX}
+         ${CMAKE_STATIC_LIBRARY_PREFIX}mulle-gfx${CMAKE_STATIC_LIBRARY_SUFFIX}
+         mulle-gfx
       )
    endif()
-   message( STATUS "MULLE_CORE_LIBRARY is ${MULLE_CORE_LIBRARY}")
+   message( STATUS "MULLE__GFX_LIBRARY is ${MULLE__GFX_LIBRARY}")
    #
    # The order looks ascending, but due to the way this file is read
    # it ends up being descending, which is what we need.
    #
-   if( MULLE_CORE_LIBRARY)
+   if( MULLE__GFX_LIBRARY)
       #
-      # Add MULLE_CORE_LIBRARY to DEPENDENCY_LIBRARIES list.
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-add`
+      # Add MULLE__GFX_LIBRARY to DEPENDENCY_LIBRARIES list.
+      # Disable with: `mulle-sourcetree mark mulle-gfx no-cmake-add`
       #
-      list( APPEND DEPENDENCY_LIBRARIES ${MULLE_CORE_LIBRARY})
+      list( APPEND DEPENDENCY_LIBRARIES ${MULLE__GFX_LIBRARY})
       #
       # Inherit information from dependency.
       # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-inherit`
+      # Disable with: `mulle-sourcetree mark mulle-gfx no-cmake-inherit`
       #
       # temporarily expand CMAKE_MODULE_PATH
-      get_filename_component( _TMP_MULLE_CORE_ROOT "${MULLE_CORE_LIBRARY}" DIRECTORY)
-      get_filename_component( _TMP_MULLE_CORE_ROOT "${_TMP_MULLE_CORE_ROOT}" DIRECTORY)
+      get_filename_component( _TMP_MULLE__GFX_ROOT "${MULLE__GFX_LIBRARY}" DIRECTORY)
+      get_filename_component( _TMP_MULLE__GFX_ROOT "${_TMP_MULLE__GFX_ROOT}" DIRECTORY)
       #
       #
       # Search for "Definitions.cmake" and "DependenciesAndLibraries.cmake" to include.
-      # Disable with: `mulle-sourcetree mark mulle-core no-cmake-dependency`
+      # Disable with: `mulle-sourcetree mark mulle-gfx no-cmake-dependency`
       #
-      foreach( _TMP_MULLE_CORE_NAME "mulle-core")
-         set( _TMP_MULLE_CORE_DIR "${_TMP_MULLE_CORE_ROOT}/include/${_TMP_MULLE_CORE_NAME}/cmake")
+      foreach( _TMP_MULLE__GFX_NAME "mulle-gfx")
+         set( _TMP_MULLE__GFX_DIR "${_TMP_MULLE__GFX_ROOT}/include/${_TMP_MULLE__GFX_NAME}/cmake")
          # use explicit path to avoid "surprises"
-         if( IS_DIRECTORY "${_TMP_MULLE_CORE_DIR}")
-            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE_CORE_DIR}")
+         if( IS_DIRECTORY "${_TMP_MULLE__GFX_DIR}")
+            list( INSERT CMAKE_MODULE_PATH 0 "${_TMP_MULLE__GFX_DIR}")
             #
-            include( "${_TMP_MULLE_CORE_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
+            include( "${_TMP_MULLE__GFX_DIR}/DependenciesAndLibraries.cmake" OPTIONAL)
             #
-            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE_CORE_DIR}")
+            list( REMOVE_ITEM CMAKE_MODULE_PATH "${_TMP_MULLE__GFX_DIR}")
             #
-            unset( MULLE_CORE_DEFINITIONS)
-            include( "${_TMP_MULLE_CORE_DIR}/Definitions.cmake" OPTIONAL)
-            list( APPEND INHERITED_DEFINITIONS ${MULLE_CORE_DEFINITIONS})
+            unset( MULLE__GFX_DEFINITIONS)
+            include( "${_TMP_MULLE__GFX_DIR}/Definitions.cmake" OPTIONAL)
+            list( APPEND INHERITED_DEFINITIONS ${MULLE__GFX_DEFINITIONS})
             break()
          else()
-            message( STATUS "${_TMP_MULLE_CORE_DIR} not found")
+            message( STATUS "${_TMP_MULLE__GFX_DIR} not found")
          endif()
       endforeach()
    else()
-      # Disable with: `mulle-sourcetree mark mulle-core no-require-link`
-      message( FATAL_ERROR "MULLE_CORE_LIBRARY was not found")
+      # Disable with: `mulle-sourcetree mark mulle-gfx no-require-link`
+      message( FATAL_ERROR "MULLE__GFX_LIBRARY was not found")
    endif()
 endif()

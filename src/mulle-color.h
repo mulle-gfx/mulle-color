@@ -1,7 +1,7 @@
 #ifndef mulle_color_h__
 #define mulle_color_h__
 
-#include <mulle-core/mulle-core.h>
+#include <mulle-gfx/mulle-gfx.h>
 #include <stdint.h>
 
 /*
