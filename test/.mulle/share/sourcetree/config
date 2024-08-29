@@ -1,2 +1,1 @@
-mulle-testallocator;${MULLE__TESTALLOCATOR_NODETYPE:-tar};no-import,no-singlephase;84AFCCE6-AB2C-47FD-BE40-6BD7AB6F3491;${MULLE__TESTALLOCATOR_URL:-https://github.com/mulle-core/mulle-testallocator/archive/${MULLE_TAG}.tar.gz};${MULLE__TESTALLOCATOR_BRANCH};${MULLE__TESTALLOCATOR_TAG:-latest};;
-mulle-color;${MULLE__COLOR_NODETYPE:-tar};;96C9929C-A832-4576-9D0D-47CDCB136349;${MULLE__COLOR_URL:-https://github.com/nat/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;
+mulle-color;${MULLE__COLOR_NODETYPE:-tar};;7D6A3A44-9A55-41DF-B05E-A32F6D6FCD1D;${MULLE__COLOR_URL:-https://github.com/nat/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;

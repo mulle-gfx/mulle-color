@@ -13,17 +13,23 @@ static inline CGColor   CGColorMakeWithRandomName( void)
 }
 
 
-static inline CGColor   CGColorMakeWithNameIndex( unsigned int index)
+static inline CGColor   CGColorMakeWithNameAtIndex( unsigned int index)
 {
    CGHexColor   hexColor;
 
-   hexColor = CGHexColorMakeWithNameIndex( index);
+   hexColor = CGHexColorMakeWithNameAtIndex( index);
    return( CGColorMakeWithHexColor( hexColor));
 }
 
 
+static inline char  *CGColorNameAtIndex( unsigned int index)
+{
+   return( CGHexColorNameAtIndex( index));
+}
+
+
 MULLE__COLOR_EXTERN_GLOBAL
-char   *CGColorUTF8String( CGColor color);
+char   *CGColorGetCommonName( CGColor color);
 
 
 #endif

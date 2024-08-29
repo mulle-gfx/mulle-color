@@ -7,7 +7,7 @@
 #define COLS   2
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -74,12 +74,13 @@ static void   drawStuff( CALayer *layer, CGContext *context)
                         0);
       }
    }
+   return( YES);
 }
 
 
 int   main( int argc, char *argv[])
 {
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 640, 400),
                                            NULL, 
                                            60.0f));

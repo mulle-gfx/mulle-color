@@ -20,7 +20,7 @@ static int   compare_color( const void *a, const void *b)
 }
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -37,10 +37,11 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    canvas = [layer canvas];
    canvas = MulleEdgeInsetsInsetRect( MulleEdgeInsetsMake( 14, 14, 14, 14), canvas);
 
-   n = CGColorGetCommonColors( 0, NULL);
+   n = CGHexColorCommonNameTableSize;
    mulle_flexarray_do( colors, CGColor, 16, n)
    {
-      CGColorGetCommonColors( n, colors);
+      for( i = 0; i < n; i++)
+         colors[ i] = CGColorMakeWithNameAtIndex( i);
 
       qsort( colors,
              n,
@@ -104,12 +105,13 @@ static void   drawStuff( CALayer *layer, CGContext *context)
          nvgShapeAntiAlias( vg, 1);
       }
    }
+   return( YES);
 }
 
 
 int   main( int argc, char *argv[])
 {
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 800, 600),
                                            NULL, 
                                            0.0f));

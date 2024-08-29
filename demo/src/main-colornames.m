@@ -7,7 +7,7 @@
 #define COLUMNS   8
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -24,80 +24,77 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    canvas = [layer canvas];
    canvas = MulleEdgeInsetsInsetRect( MulleEdgeInsetsMake( 14, 14, 14, 14), canvas);
 
-   n = CGColorGetCommonNames( 0, NULL);
-   mulle_flexarray_do( names, char *, 16, n)
+   CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
+
+   n = CGHexColorCommonNameTableSize;
+
+   nRows = (n + (COLUMNS - 1)) / COLUMNS;
+   mulle_flexarray_do( grid, CGRect, 16, nRows * COLUMNS)
    {
-      CGColorGetCommonNames( n, names);
+      for( i = 0; i < COLUMNS; i++)
+         CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
 
-      CGRectPartitionHorizontally( canvas, 2.0, COLUMNS, columns);
+      [context useFontWithNameUTF8String:"sans"];
 
-      nRows = (n + (COLUMNS - 1)) / COLUMNS;
-      mulle_flexarray_do( grid, CGRect, 16, nRows * COLUMNS)
+      vg = CGContextGetNVGContext( context);
+      nvgFontSize( vg, 11);
+      nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
+
+      i  = 0;
+      for( y = 0; y < nRows; y++)
       {
-         for( i = 0; i < COLUMNS; i++)
-            CGRectPartitionVertically( columns[ i], 2.0, nRows, &grid[ nRows * i]);
-
-         [context useFontWithNameUTF8String:"sans"];
-
-         vg = CGContextGetNVGContext( context);
-         nvgFontSize( vg, 11);
-         nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
-
-         i  = 0;
-         for( y = 0; y < nRows; y++)
+         for( x = 0; x < COLUMNS; x++)
          {
-            for( x = 0; x < COLUMNS; x++)
+            if( i < n)
             {
-               if( i < n)
-               {
-                  rect   = grid[ x * nRows + y];   // sic
+               rect   = grid[ x * nRows + y];   // sic
 
-                  square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
-                  color  = CGColorMakeWithUTF8String( names[ i]);
+               square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
+               color  = CGColorMakeWithNameAtIndex( i);
 
-                  nvgBeginPath( vg);
-                  nvgRect( vg, square.origin.x, square.origin.y, square.size.width, square.size.height);
-                  nvgFillColor( vg, color);
-                  nvgFill( vg);
-               }
-               ++i;
+               nvgBeginPath( vg);
+               nvgRect( vg, square.origin.x, square.origin.y, square.size.width, square.size.height);
+               nvgFillColor( vg, color);
+               nvgFill( vg);
             }
+            ++i;
          }
+      }
 
-         i  = 0;
-         for( y = 0; y < nRows; y++)
+      i  = 0;
+      for( y = 0; y < nRows; y++)
+      {
+         for( x = 0; x < COLUMNS; x++)
          {
-            for( x = 0; x < COLUMNS; x++)
+            if( i < n)
             {
-               if( i < n)
-               {
-                  rect   = grid[ x * nRows + y];   // sic
+               rect   = grid[ x * nRows + y];   // sic
 
-                  square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
-                  color  = CGColorMakeWithUTF8String( names[ i]);
+               square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
+               color  = CGColorMakeWithNameAtIndex( i);
 
-                  luminance = CGColorGetGray( color);
-                  fprintf( stderr, "%s: %g %s\n", names[ i], luminance, CGColorUTF8String( color));
+               luminance = CGColorGetGray( color);
+               fprintf( stderr, "%s: %g %s\n", CGColorNameAtIndex( i), luminance, CGColorUTF8String( color));
 
-                  if( luminance > 0.33)
-                     nvgTextColor( vg, [UIColor blackColor]);
-                  else
-                     nvgTextColor( vg, [UIColor whiteColor]);
-                  nvgTextBackgroundColor( vg, color);
+               if( luminance > 0.33)
+                  nvgTextColor( vg, [UIColor blackColor]);
+               else
+                  nvgTextColor( vg, [UIColor whiteColor]);
+               nvgTextBackgroundColor( vg, color);
 
-                  nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, names[ i], NULL);
-               }
-               ++i;
+               nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, CGColorNameAtIndex( i), NULL);
             }
+            ++i;
          }
       }
    }
+   return( YES);
 }
 
 
 int   main( int argc, char *argv[])
 {
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 800, 600),
                                            NULL, 
                                            0.0f));

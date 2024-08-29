@@ -10,7 +10,7 @@ enum ColorModel
 };
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -84,12 +84,13 @@ static void   drawStuff( CALayer *layer, CGContext *context)
    nvgTextColor( vg, [UIColor whiteColor]);
    nvgTextBackgroundColor( vg, [UIColor whiteColor]);
    nvgText( vg, 20, CGRectGetMaxY( canvas) - 60, name, NULL);
+   return( YES);
 }
 
 
 int   main( int argc, char *argv[])
 {
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 640, 400),
                                            NULL, 
                                            100.0f));

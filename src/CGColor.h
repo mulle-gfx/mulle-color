@@ -221,6 +221,14 @@ static inline CGColor   CGColorMakeWithHexColor( CGHexColor color)
 }
 
 
+static inline CGHexColor   CGHexColorMakeWithColor( CGColor color)
+{
+   return( CGHexColorMakeWithRGBA( color.r, color.g, color.b, color.a));
+}
+
+
+
+
 // here alpha is not like nvg 0-255 but 0-1
 MULLE__COLOR_EXTERN_GLOBAL
 CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a);

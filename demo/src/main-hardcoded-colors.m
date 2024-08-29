@@ -183,7 +183,7 @@ static void   color_table_parse( FILE *fp)
       if( n != 1)
          abort();
 
-      color_table[ i].name  = CGColorGetCommonName( CGColorMakeWithHexColor( value));
+      color_table[ i].name  = CGHexColorGetCommonName( value);
       color_table[ i].value = value;
    }
 }
@@ -447,7 +447,7 @@ static void   drawGrid( struct NVGcontext *vg,
 }
 
 
-static BOOL   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -498,10 +498,12 @@ static BOOL   drawStuff( CALayer *layer, CGContext *context)
 
 @implementation ColorView
 
-- (instancetype) initWithLayer:(CALayer *) layer
+- (instancetype) initWithLayer:(id <UILayer>) layer
                          frame:(CGRect) frame
 {
-   [layer setDrawCallback:drawStuff];
+   assert( [layer isKindOfClass:[CGGraphicsLayer class]]);
+
+   [(CGGraphicsLayer *) layer setDrawCallback:drawStuff];
    return( [super initWithLayer:layer
                           frame:frame]);
 }
@@ -611,7 +613,7 @@ int   main( int argc, char *argv[])
       [contentView addSubview:colorView];
       [app addWindow:window];
    }
-   return( [app run]);
+   return( [app runApp]);
 }
 
 

@@ -7,7 +7,7 @@
 #define COLS   20
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -60,12 +60,13 @@ static void   drawStuff( CALayer *layer, CGContext *context)
          mvgStrokeRectWithColor( vg, CGRectExtrude( rect, 0.5, 0.5), 1.0, CGColorMakeGray());
       }
    }
+   return( YES);
 }
 
 
 int   main( int argc, char *argv[])
 {
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 800, 600),
                                            NULL, 
                                            0.1f));   

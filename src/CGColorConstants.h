@@ -174,6 +174,10 @@
 
 
 
+// MEMO: use MULLE_CG_INCLUDE_BARE if you get compile errors where CGColorMakeWithHexColor
+//       before including CGColor.h            
+
+
 static inline CGColor   CGColorMakeAliceBlue( void)            { return( CGColorMakeWithHexColor( CGHexColorAliceBlue)); }
 static inline CGColor   CGColorMakeAntiqueWhite( void)         { return( CGColorMakeWithHexColor( CGHexColorAntiqueWhite)); }
 static inline CGColor   CGColorMakeAqua( void)                 { return( CGColorMakeWithHexColor( CGHexColorAqua)); }

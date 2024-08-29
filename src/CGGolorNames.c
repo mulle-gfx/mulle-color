@@ -296,3 +296,12 @@ CGColor   CGColorMakeWithUTF8String( char *string)
    return( CGColorMakeWithHexColor( color));
 }
 
+
+char   *CGColorGetCommonName( CGColor color)
+{
+   CGHexColor    hexColor;
+
+   hexColor = CGHexColorMakeWithColor( color);
+   return( CGHexColorGetCommonName( hexColor));
+
+}

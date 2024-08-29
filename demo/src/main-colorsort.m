@@ -11,7 +11,7 @@ static CGRect   rows[ COLORS_H];
 static CGRect   grid[ COLORS_H][ COLORS_W];
 
 
-static void   drawStuff( CALayer *layer, CGContext *context)
+static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
    struct NVGcontext   *vg;
    CGRect              canvas;
@@ -39,6 +39,7 @@ static void   drawStuff( CALayer *layer, CGContext *context)
          nvgFill(vg);
       }
    }
+   return( YES);
 }
 
 
@@ -61,7 +62,7 @@ int   main( int argc, char *argv[])
           sizeof( CGColor),
           (int (*)(const void *, const void *)) compare_color);
 
-   return( UIApplicationRunDrawCallbackHz( (CALayerDrawCallback_t *) drawStuff,
+   return( UIApplicationRunDrawCallbackHz( (CGGraphicsLayerDrawCallback_t *) drawStuff,
                                            CGSizeMake( 640, 400),
                                            NULL, 
                                            100.0f));   
