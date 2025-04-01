@@ -524,6 +524,26 @@ int   CGColorCompare( CGColor color, CGColor otherColor)
 }
 */
 
+CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
+                                                   CGColor otherColor,
+                                                   float margin)
+{
+   float   gray;
+   float   otherGray;
+   float   diff;
+
+   gray      = CGColorGetGray( color);
+   otherGray = CGColorGetGray( otherColor);
+   diff      = fabsf( gray - otherGray);
+   if( diff < margin)
+      return( color);
+
+   if( otherGray > gray)
+      return( CGColorDim( color, margin - diff));
+   return( CGColorLighten( color, margin - diff));
+}
+
+
 // Steal target:
 // Terminal colors from tmux
 //

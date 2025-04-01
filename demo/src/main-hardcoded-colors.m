@@ -307,8 +307,8 @@ static void   color_table_move( NSUInteger to, NSUInteger from)
 
 
 static uint32_t               draggedColor = 0;
-static struct MulleIntegerPoint   currentRowColumn;
-static struct MulleIntegerPoint   draggedRowColumn;
+static struct CGPixelPoint   currentRowColumn;
+static struct CGPixelPoint   draggedRowColumn;
 static struct CGPoint         mouseLocation;
 
 
@@ -370,7 +370,7 @@ static void   getGrid( CGRect canvas, CGRect grid[ COLUMNS][ ROWS])
 }
 
 
-static struct MulleIntegerPoint   getRowColumn( CGRect canvas, CGPoint location)
+static struct CGPixelPoint   getRowColumn( CGRect canvas, CGPoint location)
 {
    NSUInteger   x, y;
    CGRect       grid[ COLUMNS][ ROWS]; // sic!
@@ -381,10 +381,10 @@ static struct MulleIntegerPoint   getRowColumn( CGRect canvas, CGPoint location)
       for( x = 0; x < COLUMNS; x++)
       {
          if( CGRectContainsPoint( grid[ x][ y], location))
-            return( MulleIntegerPointMake( x, y));
+            return( CGPixelPointMake( x, y));
       }
 
-   return( MulleIntegerPointMake( -1, -1));
+   return( CGPixelPointMake( -1, -1));
 }
 
 

@@ -33,8 +33,9 @@ static void   drawGridInRect( CGContext  *context, CGRect rect)
    CGImage   *image;
 
    image = [context imageWithRGBABytes:imagedata
-                            bitmapSize:MulleIntegerSizeMake( 8, 8)
+                            bitmapSize:CGPixelSizeMake( 8, 8)
                           textureFlags:NVG_IMAGE_REPEATX|NVG_IMAGE_REPEATY
+                        nameUTF8String:NULL
                            resourceKey:MulleUIResourceStorageKey( grid)];
    [image drawRect:rect
            options:NULL

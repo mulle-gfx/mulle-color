@@ -405,7 +405,7 @@ static inline float   CGColorGetGray( CGColor color)
    return( ( (0.2125f * color.r)
            + (0.7154f * color.g)
            + (0.0721f * color.b)
-) * color.a);
+           ) * color.a);
 }
 
 // this is 'Y' of YUV scaled to 0..1
@@ -490,21 +490,14 @@ static inline CGColor   CGColorSuggestTextColor( CGColor color)
 }
 
 
+CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
+                                                   CGColor otherColor,
+                                                   float margin);
+
+
 static inline CGColor   CGColorEnsureContrastWithColor( CGColor color, CGColor otherColor)
 {
-   float   gray;
-   float   otherGray;
-   float   diff;
-
-   gray      = CGColorGetGray( color);
-   otherGray = CGColorGetGray( otherColor);
-   diff      = fabsf( gray - otherGray);
-   if( diff < 0.25)
-      return( color);
-
-   if( otherGray > gray)
-      return( CGColorDim( color, 0.25 - diff));
-   return( CGColorLighten( color, 0.25 - diff));
+   return( CGColorEnsureContrastWithColorAndMargin( color, otherColor, 0.25));
 }
 
 
