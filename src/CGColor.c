@@ -310,6 +310,17 @@ CGColor   CGColorDim( CGColor color, float value)
 }
 
 
+CGColor   CGColorByMultiplingSaturation( CGColor color, float factor)
+{
+   float   hsla[ 4];
+
+   CGColorGetHSLAComponents( color, hsla);
+   hsla[ 1] = cg__clampf( hsla[ 1] * factor);
+   return( CGColorMakeWithHSLA( hsla[ 0], hsla[ 1], hsla[ 2], hsla[ 3]));
+}
+
+
+
 // MEMO: we don't clamp anything here, as we want the values for comparison
 //       only and appreciate the lack of clamping lossyness
 static void   CGColorGetYUVComponents( CGColor color, float yuv[ 3])

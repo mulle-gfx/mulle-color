@@ -450,12 +450,32 @@ static inline float   CGColorGetAlpha( CGColor color)
 // uses HSLA to dim. So you can achieve black and white, but its gonna
 // be lossy.
 //
+MULLE__COLOR_EXTERN_GLOBAL
 CGColor   CGColorDim( CGColor color, float value);
 
 
 static inline CGColor   CGColorLighten( CGColor color, float value)
 {
    return( CGColorDim( color, -value));
+}
+
+MULLE__COLOR_EXTERN_GLOBAL
+CGColor   CGColorByMultiplingSaturation( CGColor color, float factor);
+
+
+static inline CGColor   CGColorDesaturate( CGColor color, float value)
+{
+   assert( value >= 0.0 && value <= 1.0);
+   return( CGColorByMultiplingSaturation( color, 1.0 - value));
+}
+
+
+// this is maybe a bit weird. The idea is to say you want 0.1 more saturation
+// so in effect 110%
+static inline CGColor   CGColorSaturate( CGColor color, float value)
+{
+   assert( value >= 0.0 && value <= 1.0);
+   return( CGColorByMultiplingSaturation( color, 1.0 + value));
 }
 
 
