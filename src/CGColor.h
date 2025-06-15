@@ -521,25 +521,31 @@ static inline CGColor   CGColorEnsureContrastWithColor( CGColor color, CGColor o
 }
 
 
-//
-// TODO: explain why this is / 65536 and not / 32676
-//  I think I stole this code with / 32767, but it makes no sense to me now
-//
 static inline int   CGAlphaIsTransparentWithBitDepth( float a, unsigned int depth)
 {
-   return( a < 0.5 / (1LL << depth));  // (((1LL << depth) / 2) - 1));
-}
+   double   threshold;
+   int      is_transparent;
 
-
-static inline int   CGAlphaIsOpaqueWithBitDepth( float a, unsigned int depth)
-{
-   return( a >= 1.0 - 0.5 / (1LL << depth)); //  (((1LL << depth) / 2) - 1));
+   threshold       = 0.5 / (1LL << depth); // (((1LL << depth) / 2) - 1));
+   is_transparent  = (double) a < threshold;
+   return( is_transparent);
 }
 
 
 static inline int   CGAlphaIsTransparent( float a)
 {
    return( CGAlphaIsTransparentWithBitDepth( a, 16));
+}
+
+
+static inline int   CGAlphaIsOpaqueWithBitDepth( float a, unsigned int depth)
+{
+   double   threshold;
+   int      is_opaque;
+
+   threshold = 1.0 - 0.5 / (1LL << depth); // (((1LL << depth) / 2) - 1));
+   is_opaque = (double) a >= threshold;
+   return( is_opaque);
 }
 
 

@@ -105,7 +105,7 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
    /* 3 */
    rect   = CGRectInset( canvas, SPACE, SPACE);
-   circle = CACircleMake( CGRectGetBottomPoint( rect), rect.size.width / 2 + (8.0 * factor));
+   circle = CACircleMakeWithPointAndRadius( CGRectGetBottom( rect), rect.size.width / 2 + (8.0 * factor));
    width  = (CGFloat) WIDTH - (8.0 * factor);
    strip  = (CGFloat) width / n;
 
@@ -116,7 +116,7 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
       gradient       = [CGGradient gradientWithStartColor:colors[ i]
                                                  endColor:colors[ i + 1]];
       gradient       = [gradient transparentGradient:0.25 + 0.5 * factor];
-      gradientCircle = CACircleMake( CGPointMake( circle.center.x,
+      gradientCircle = CACircleMakeWithPointAndRadius( CGPointMake( circle.center.x,
                                                   circle.center.y - strip / 6.0 * factor),
                                      circle.radius);
       paint          = [gradient radialGradientNVGpaintWithCircle:gradientCircle

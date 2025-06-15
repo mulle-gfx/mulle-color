@@ -113,7 +113,6 @@ CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
    float     m1, m2;
    CGColor   c;
 
-   assert( h >= 0.0 && h <= 1.0);
    assert( s >= 0.0 && s <= 1.0);
    assert( l >= 0.0 && l <= 1.0);
    assert( a >= 0.0 && a <= 1.0);
@@ -121,6 +120,8 @@ CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a)
    h = cg__modf(h, 1.0f);
    if( h < 0.0f)
       h += 1.0f;
+
+   assert( h >= 0.0 && h <= 1.0);
 
    s  = cg__clampf( s);
    l  = cg__clampf( l);
