@@ -1,7 +1,8 @@
 #ifndef mulle_color_h__
 #define mulle_color_h__
 
-#include <mulle-gfx/mulle-gfx.h>
+#include <mulle-core/mulle-core.h>
+
 #include <stdint.h>
 
 /*
@@ -30,6 +31,8 @@ static inline unsigned int   mulle_color_get_version_patch( void)
 }
 
 
+
+
 #include "CGColor.h"
 #include "CGColorConstants.h"
 #include "CGColorDiff.h"
@@ -41,9 +44,8 @@ static inline unsigned int   mulle_color_get_version_patch( void)
 
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 uint32_t   mulle_color_get_version( void);
-
 
 
 

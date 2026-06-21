@@ -1,10 +1,13 @@
 #ifndef cg_color_names_h__
 #define cg_color_names_h__
 
+
+#include "include.h"
+
 #include "CGColor.h"
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorMakeWithUTF8String( char *s);
 
 static inline CGColor   CGColorMakeWithRandomName( void)
@@ -28,7 +31,7 @@ static inline char  *CGColorNameAtIndex( unsigned int index)
 }
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 char   *CGColorGetCommonName( CGColor color);
 
 

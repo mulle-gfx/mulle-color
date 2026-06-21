@@ -1,1 +1,1 @@
-mulle-color;${MULLE__COLOR_NODETYPE:-tar};;82F05FC2-7BF2-4FEF-BCD2-9685E8557B24;${MULLE__COLOR_URL:-https://github.com/mulle-kybernetik-tv/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;
+mulle-color;${MULLE__COLOR_NODETYPE:-tar};;B4053877-423E-47A8-B056-CF5D538E3966;${MULLE__COLOR_URL:-https://github.com/nat/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;

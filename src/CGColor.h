@@ -1,64 +1,54 @@
 #ifndef cg_color_h__
 #define cg_color_h__
 
-//
-// hopefully get nanovg header here for struct NVGcolor from MulleCG
-//
-#ifdef __has_include
-# if __has_include( "include.h")
-#  include "include.h"
-# endif
-#endif
 
-#include <mulle-gfx/mulle-gfx.h>  // if include not there
+#include "include.h"
+
 #include <math.h>
 #include <string.h>
 #include <stdlib.h>
 #include <assert.h>
 
 
-#ifdef MULLE__COLOR_BUILD
-# define MULLE__COLOR_EXTERN_GLOBAL    MULLE_C_GLOBAL
-#else
-# if defined( MULLE_THREAD_INCLUDE_DYNAMIC) || (defined( MULLE_INCLUDE_DYNAMIC) && ! defined( MULLE_THREAD_INCLUDE_STATIC))
-#  define MULLE__COLOR_EXTERN_GLOBAL   MULLE_C_EXTERN_GLOBAL
-# else
-#  define MULLE__COLOR_EXTERN_GLOBAL   extern
-# endif
-#endif
-
-
 #ifndef CG_COLOR_DEFINED
-# ifndef NANOVG_H
-//
-// this **is** NVGcolor. MulleCG will use NVGcolor and typedef this as CGColor.
-// So this will be transparent to the API user, who can then use
-// CGColorMakeWithRGBA in drawing calls without casts
-//
-#  ifndef NO_WARN_CG_COLOR_DEFINED
-#   warning "CGColor.h defines struct NVGcolor"
-#  endif
 
-// this has to be named exactly like NVGcolor, otherwise the ivar checker
-// of the runtime will notice signature differences, if compiled with or
-// without MulleCG ..
-struct NVGcolor
+//
+// if not compiling with NVGColor it maybe convinient to supply another
+// struct name (and layout).
+//
+# ifndef CG_COLOR_STRUCT_NAME
+#  define CG_COLOR_STRUCT_NAME   NVGcolor
+# endif
+
+// conceivably one may want to have argb with a different CG_COLOR_STRUCT_NAME
+// (not sure if this is worth the trouble though)
+
+
+# ifndef CG_COLOR_STRUCT_DEFINED
+// Its convenient to have this struct named as NVGcolor, otherwise the ivar
+// checker of the runtime will notice signature differences, if compiled with
+// or without MulleCG ..
+//
+struct CG_COLOR_STRUCT_NAME
 {
    union
    {
-      float   rgba[4];
+      float   rgba[ 4];
       struct
       {
          float  r,g,b,a;
       };
    };
 };
+
+#  define CG_COLOR_STRUCT_DEFINED
 # endif
 
-typedef struct NVGcolor   CGColor;
+
+typedef struct CG_COLOR_STRUCT_NAME   CGColor;
+
 # define CG_COLOR_DEFINED
 #endif
-
 
 // TODO:
 // One big question: Is CGColor RGBA or sRGBA ? We are reusing the color from
@@ -70,7 +60,7 @@ typedef struct NVGcolor   CGColor;
 // https://bottosson.github.io/posts/colorwrong/
 //
 
-typedef void        *CGColorSpace;  // unsure yet, probably an enum later on
+typedef void   *CGColorSpace;  // unsure yet, probably an enum later on
 
 
 
@@ -127,12 +117,12 @@ static inline CGColor   CGColorMakeWithRGBAComponents( float rgba[ 4])
    assert( rgba[ 2] >= 0.0 && rgba[ 2] <= 1.0f);
    assert( rgba[ 3] >= 0.0 && rgba[ 3] <= 1.0f);
 
-   return( (CGColor) { 
-                       .r = rgba[ 0], 
-                       .g = rgba[ 1], 
-                       .b = rgba[ 2], 
-                       .a = rgba[ 3] 
-                     });   
+   return( (CGColor) {
+                       .r = rgba[ 0],
+                       .g = rgba[ 1],
+                       .b = rgba[ 2],
+                       .a = rgba[ 3]
+                     });
 }
 
 
@@ -142,12 +132,12 @@ static inline CGColor   CGColorMakeWithRGBComponents( float rgb[ 3])
    assert( rgb[ 1] >= 0.0 && rgb[ 1] <= 1.0f);
    assert( rgb[ 2] >= 0.0 && rgb[ 2] <= 1.0f);
 
-   return( (CGColor) { 
-                       .r = rgb[ 0], 
-                       .g = rgb[ 1], 
-                       .b = rgb[ 2], 
-                       .a = 1.0f 
-                     });   
+   return( (CGColor) {
+                       .r = rgb[ 0],
+                       .g = rgb[ 1],
+                       .b = rgb[ 2],
+                       .a = 1.0f
+                     });
 }
 
 
@@ -169,8 +159,8 @@ static inline CGColor   CGColorMakeWithRGBABytes( unsigned char r,
 {
    return( (CGColor) {
                        .r = (float) r / 255.0f,
-                       .g = (float) g / 255.0f, 
-                       .b = (float) b / 255.0f, 
+                       .g = (float) g / 255.0f,
+                       .b = (float) b / 255.0f,
                        .a = (float) a / 255.0f
                      });
 }
@@ -182,8 +172,8 @@ static inline CGColor   CGColorMakeWithRGBBytes( unsigned char r,
 {
    return( (CGColor) {
                        .r = (float) r / 255.0f,
-                       .g = (float) g / 255.0f, 
-                       .b = (float) b / 255.0f, 
+                       .g = (float) g / 255.0f,
+                       .b = (float) b / 255.0f,
                        .a = 1.0f
                      });
 }
@@ -191,22 +181,22 @@ static inline CGColor   CGColorMakeWithRGBBytes( unsigned char r,
 
 static inline CGColor   CGColorMakeWithRGBByteComponents( unsigned char rgb[ 3])
 {
-   return( (CGColor) { 
-                       .r = (float) rgb[ 0] / 255.0f, 
-                       .g = (float) rgb[ 1] / 255.0f, 
-                       .b = (float) rgb[ 2] / 255.0f, 
-                       .a = 1.0f 
+   return( (CGColor) {
+                       .r = (float) rgb[ 0] / 255.0f,
+                       .g = (float) rgb[ 1] / 255.0f,
+                       .b = (float) rgb[ 2] / 255.0f,
+                       .a = 1.0f
                      });
 }
 
 
 static inline CGColor   CGColorMakeWithRGBAByteComponents( unsigned char rgba[ 4])
 {
-   return( (CGColor) { 
-                       .r = (float) rgba[ 0] / 255.0f, 
-                       .g = (float) rgba[ 1] / 255.0f, 
-                       .b = (float) rgba[ 2] / 255.0f, 
-                       .a = (float) rgba[ 3] / 255.0f 
+   return( (CGColor) {
+                       .r = (float) rgba[ 0] / 255.0f,
+                       .g = (float) rgba[ 1] / 255.0f,
+                       .b = (float) rgba[ 2] / 255.0f,
+                       .a = (float) rgba[ 3] / 255.0f
                      });
 }
 
@@ -228,9 +218,11 @@ static inline CGHexColor   CGHexColorMakeWithColor( CGColor color)
 
 
 
-
+// MEMO: why is WithHSLAComponents better, because it hints that the
+//       resulting color is NOT hsla, but still rgba
+//
 // here alpha is not like nvg 0-255 but 0-1
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor  CGColorMakeWithHSLA(float h, float s, float l, float a);
 
 static inline CGColor   CGColorMakeWithHSLAComponents( float hsla[ 4])
@@ -256,7 +248,7 @@ static inline CGColor   CGColorMakeWithHSLComponents( float hsl[ 3])
 // this is additonal code, not found in nanoVG
 // hue is 0-1 (not 0-360)
 // 1.0 and 0.0 are the same hue though !
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorMakeWithHSVA( float h, float s, float v, float a);
 
 static inline CGColor   CGColorMakeWithHSVAComponents( float hsva[ 4])
@@ -281,7 +273,7 @@ static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3])
 
 // float values are clamped down in HSBA (!) (but not in HSVA)
 // 1.0 and 0.0 are the same hue though !
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorMakeWithHSBA( float h, float s, float b, float a);
 
 
@@ -303,7 +295,7 @@ static inline CGColor   CGColorMakeWithHSBComponents( float hsb[ 3])
 
 
 // TODO: this is experimental, not sure if 100% correct
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorMakeWithOKLabComponents( float oklab[ 4]);
 
 static inline CGColor   CGColorMakeWithOKLab( float l, float m, float s, float a)
@@ -311,7 +303,7 @@ static inline CGColor   CGColorMakeWithOKLab( float l, float m, float s, float a
    return( CGColorMakeWithOKLabComponents( (float [ 4]) { l, m, s, a}));
 }
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 void  CGColorGetOKLabComponents( CGColor color, float lmsa[ 4]);
 
 
@@ -337,8 +329,8 @@ static inline CGColor   CGColorMakeRandomHueOpaque( void)
 
 static inline CGColor   CGColorMakeRandomHueOpaqueMinMax( float min, float max)
 {
-   return( CGColorMakeWithHSV( min + ((max - min) * (rand() / (double) RAND_MAX)), 
-                               1.0, 
+   return( CGColorMakeWithHSV( min + ((max - min) * (rand() / (double) RAND_MAX)),
+                               1.0,
                                1.0));
 }
 
@@ -409,18 +401,18 @@ static inline float   CGColorGetGray( CGColor color)
 }
 
 // this is 'Y' of YUV scaled to 0..1
-// 
+//
 //static inline float   CGColorGetGray( CGColor color)
 //{
 //   float   y;
 //
 //   y   = (0.257f * color.r) + (0.504f * color.g) + (0.098f * color.b);
 //   y  *= (1.0f / (0.257f + 0.504f + 0.098f)); // scale to 1.0
-//   return( y * color.a);                           
+//   return( y * color.a);
 //}
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4]);
 
 // this is the same as HSBA, third parameter is weird brightness :)
@@ -428,7 +420,7 @@ void  CGColorGetHSLAComponents( CGColor color, float hsla[ 4]);
 // Nanovg only works with RGBA. It's best to keep HSBA separate operate on
 // it and then convert to RGBA for actual drawing.
 //
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4]);
 
 // HSL values are all in range [0..1], alpha will be set to 1.0
@@ -450,7 +442,7 @@ static inline float   CGColorGetAlpha( CGColor color)
 // uses HSLA to dim. So you can achieve black and white, but its gonna
 // be lossy.
 //
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorDim( CGColor color, float value);
 
 
@@ -459,7 +451,7 @@ static inline CGColor   CGColorLighten( CGColor color, float value)
    return( CGColorDim( color, -value));
 }
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorByMultiplingSaturation( CGColor color, float factor);
 
 
@@ -481,18 +473,18 @@ static inline CGColor   CGColorSaturate( CGColor color, float value)
 
 static inline CGColor   CGColorInvertRGB( CGColor color)
 {
-   return( CGColorMakeWithRGBA( 1.0 - color.r, 
-                                1.0 - color.g, 
-                                1.0 - color.b, 
+   return( CGColorMakeWithRGBA( 1.0 - color.r,
+                                1.0 - color.g,
+                                1.0 - color.b,
                                 color.a));
 }
 
 
 static inline CGColor   CGColorInvertRGBA( CGColor color)
 {
-   return( CGColorMakeWithRGBA( 1.0 - color.r, 
-                                1.0 - color.g, 
-                                1.0 - color.b, 
+   return( CGColorMakeWithRGBA( 1.0 - color.r,
+                                1.0 - color.g,
+                                1.0 - color.b,
                                 1.0 - color.a));
 }
 
@@ -510,6 +502,7 @@ static inline CGColor   CGColorSuggestTextColor( CGColor color)
 }
 
 
+MULLE__COLOR_GLOBAL
 CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
                                                    CGColor otherColor,
                                                    float margin);
@@ -568,6 +561,12 @@ static inline int   CGColorIsOpaque( CGColor color)
 
 
 static inline CGColor   CGColorBySettingAlpha( CGColor color, float alpha)
+{
+   color.a = alpha;
+   return( color);
+}
+
+static inline CGColor   CGColorSetAlpha( CGColor color, float alpha)
 {
    color.a = alpha;
    return( color);

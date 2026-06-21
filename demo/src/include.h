@@ -22,9 +22,6 @@
 #include "_demo-include.h"
 
 // can't hurt for an executable, can it ?
-#ifndef DEMO_EXTERN_GLOBAL
-# define DEMO_EXTERN_GLOBAL  MULLE_C_EXTERN_GLOBAL
-#endif
 
 /* You can add some more include statements here */
 

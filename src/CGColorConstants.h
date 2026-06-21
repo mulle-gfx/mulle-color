@@ -1,6 +1,8 @@
 #ifndef cg_color_constants_h__
 #define cg_color_constants_h__
 
+#include "include.h"
+
 #include "CGColor.h"
 
 //

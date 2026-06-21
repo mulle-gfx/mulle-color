@@ -6,14 +6,14 @@
 # A convenient way to add a new source file is:
 #    mulle-sde add src/foo.c
 #
-cmake_minimum_required( VERSION 3.13)
+cmake_minimum_required( VERSION 3.15...99.99)
 
 project( mulle-color VERSION 0.0.1 LANGUAGES C)
 
 
 set( MULLE_PROJECT_TYPE "Library")
 
-add_definitions( -DNO_WARN_CG_COLOR_DEFINED)
+# add_definitions( -DNO_WARN_CG_COLOR_DEFINED)
 
 ### mulle-sde environment
 

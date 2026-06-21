@@ -70,7 +70,7 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
                         text,
                         (size_t) -1,
                         CGRectInset( rect, 20, 10),
-                        CGContentModeCenter,
+                        CGRectGetCenterPoint,
                         0);
       }
    }

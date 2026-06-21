@@ -1,6 +1,9 @@
 #ifndef cg_color_diff_h__
 #define cg_color_diff_h__
 
+
+#include "include.h"
+
 // inherit includes from CGColor.h as they are a bit special
 #include "CGColor.h"
 
@@ -70,11 +73,11 @@ static inline CGColorDiff   CGColorDiffSubtract( CGColorDiff a, CGColorDiff b)
 }
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorAddDiff( CGColor a, CGColorDiff b);
 
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorMakeWithInterpolatedHSBAComponents( float hsba_start[ 4], 
                                                      float hsba_end[ 4], 
                                                      double x);
@@ -134,10 +137,10 @@ static inline void
 
 
 // sic! unused by CABasicAnimation+CGColor
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColor   CGColorInterpolate( CGColor start, CGColor end, double x);
 
-MULLE__COLOR_EXTERN_GLOBAL
+MULLE__COLOR_GLOBAL
 CGColorDiff   CGColorInterpolateAdditive( CGColor start, CGColor end, double x);
 
 #endif

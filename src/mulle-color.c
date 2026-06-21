@@ -1,8 +1,4 @@
-#define MULLE_CG_INCLUDE_BARE
-
 #include "mulle-color.h"
-
-int   __MULLE__COLOR_ranlib__;
 
 
 uint32_t   mulle_color_get_version( void)

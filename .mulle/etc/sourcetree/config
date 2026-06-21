@@ -1,2 +1,2 @@
 m;none;no-all-load,no-build,no-cmake-inherit,no-delete,no-dependency,no-fs,no-import,no-share,no-update;8589C101-0AD9-4E89-BE1D-1E601E7B9599;;;;;include=math.h
-mulle-gfx;${MULLE__GFX_NODETYPE:-git};no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;81259428-49D1-47B2-90CE-28138AC7BE93;${MULLE__GFX_URL:-https://github.com/mulle-gfx/mulle-gfx.git};${MULLE__GFX_BRANCH};${MULLE__GFX_TAG};;
+mulle-hexcolor;${MULLE__HEXCOLOR_NODETYPE:-tar};no-all-load,no-cmake-loader,no-cmake-searchpath,no-import;1076B4E3-C461-44D0-A4BF-6F60A9047C27;${MULLE__HEXCOLOR_URL:-https://github.com/mulle-gfx/mulle-hexcolor/archive/${MULLE_TAG}.tar.gz};${MULLE__HEXCOLOR_BRANCH};${MULLE__HEXCOLOR_TAG:-latest};;
