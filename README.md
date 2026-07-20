@@ -76,9 +76,9 @@ storage.
 
 
 
-| Release Version                                       | Release Notes
-|-------------------------------------------------------|--------------
-| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-color.svg?branch=release) [![Build Status](https://github.com/mulle-gfx/mulle-color/workflows/CI/badge.svg?branch=release)](//github.com/mulle-gfx/mulle-color/actions) | [RELEASENOTES](RELEASENOTES.md) |
+| Release Version                                       | Release Notes  | AI Documentation
+|-------------------------------------------------------|----------------|---------------
+| ![Mulle kybernetiK tag](https://img.shields.io/github/tag/mulle-gfx/mulle-color.svg) [![Build Status](https://github.com/mulle-gfx/mulle-color/workflows/CI/badge.svg)](//github.com/mulle-gfx/mulle-color/actions) | [RELEASENOTES](RELEASENOTES.md) | [DeepWiki for mulle-color](https://deepwiki.com/mulle-gfx/mulle-color)
 
 
 
@@ -95,9 +95,9 @@ storage.
 
 ## Add
 
-**This project is a component of the [mulle-core](//github.com/mulle-core/mulle-core) library. As such you usually will *not* add or install it
-individually, unless you specifically do not want to link against
-`mulle-core`.**
+**This project is a component of the [mulle-gfx](//github.com/mulle-gfx/mulle-gfx) library.
+As such you usually will *not* add or install it individually, unless you
+specifically do not want to link against `mulle-gfx`.**
 
 
 ### Add as an individual component
@@ -136,7 +136,7 @@ Install the requirements:
 
 | Requirements                                 | Description
 |----------------------------------------------|-----------------------
-| [mulle-core](https://github.com/mulle-core/mulle-core)             | 🌋 Almagamated library of mulle-core and mulle-c
+| [mulle-hexcolor](https://github.com/mulle-gfx/mulle-hexcolor)             | 🌈 mulle-hexcolor converts between color models
 
 Install **mulle-color** into `/usr/local` with [cmake](https://cmake.org):
 

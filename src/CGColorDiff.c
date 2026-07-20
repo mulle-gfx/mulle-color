@@ -61,6 +61,13 @@ CGColor   CGColorInterpolate( CGColor start, CGColor end, double x)
 
    if( x > 0.0 && x < 1.0)
       CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
+   else
+      if( x < 0.0)
+         x = 0.0;
+      else
+         if( x > 1.0)
+            x = 1.0;
+
    return( CGColorMakeWithInterpolatedHSBAComponents( startHSBA, endHSBA, x));
 }
 
@@ -76,6 +83,12 @@ CGColorDiff   CGColorInterpolateAdditive( CGColor start, CGColor end, double x)
 
    if( x > 0.0 && x < 1.0)
       CGHSBAComponentsPrepareForInterpolation( startHSBA, endHSBA);
+   else
+      if( x < 0.0)
+         x = 0.0;
+      else
+         if( x > 1.0)
+            x = 1.0;
 
    diff.v[ 0] = CAInterpolateAdditive( startHSBA[ 0], endHSBA[ 0], x);
    diff.v[ 1] = CAInterpolateAdditive( startHSBA[ 1], endHSBA[ 1], x);

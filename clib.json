@@ -3,8 +3,8 @@
    "version" : "0.0.1",
    "description" : "🌈 mulle-color converts between color models",
    "keywords" : [],
-   "license" : "BSD-3-LICENSE",
-   "repo" : "MulleUI/mulle-color",
+   "license" : "UNLICENSED",
+   "repo" : "mulle-gfx/mulle-color",
    "src" : [
       "asset/dox/TOC.md",
       "src/CGColor.c",
