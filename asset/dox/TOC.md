@@ -160,7 +160,7 @@ static inline CGColor   CGColorMakeWithHSVAComponents( float hsva[ 4]);
 static inline CGColor   CGColorMakeWithHSVComponents( float hsv[ 3]);
 ```
 
-Similar to HSL but uses the HSV model. Non-inline. H clamped via `fmodf`.
+Similar to HSL but uses the HSV model. H, S, A are asserted in [0.0, 1.0] in debug builds. R, G, B outputs are clamped to [0.0, 1.0]. Non-inline.
 
 #### Color Creation — HSB
 
@@ -195,7 +195,7 @@ static inline CGColor   CGColorMakeRandomHueOpaque( void);
 static inline CGColor   CGColorMakeRandomHueOpaqueMinMax( float min, float max);
 ```
 
-Uses `rand()`. `CGColorMakeRandom` applies a mask to the given color, then randomizes unmasked bits. `CGColorMakeRandomOpaque` returns a random RGB with alpha=1.0. `CGColorMakeRandomHueOpaque` returns a fully saturated random hue.
+Uses `rand()`. `CGColorMakeRandom` clears the masked bits of the given color, then fills them with random bits. `CGColorMakeRandomOpaque` returns a random RGB with alpha=1.0. `CGColorMakeRandomHueOpaque` returns a fully saturated random hue.
 
 #### Color Query/Extraction Functions
 
@@ -310,7 +310,7 @@ CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
 static inline CGColor   CGColorEnsureContrastWithColor( CGColor color, CGColor otherColor);
 ```
 
-If the grayscale difference between two colors is less than margin, adjusts color (dims or lightens) to achieve the minimum contrast margin. Default margin is 0.25. Non-inline.
+Returns color unchanged if the grayscale difference between the two colors is less than margin. If the difference is >= margin, adjusts color (dims or lightens) to reduce contrast towards margin. Default margin is 0.25. Non-inline.
 
 ### 3.4. `CGColorConstants.h` — Predefined Color Constants
 
