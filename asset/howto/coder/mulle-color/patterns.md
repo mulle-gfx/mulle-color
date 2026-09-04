@@ -24,13 +24,13 @@ CGColor c = CGColorMakeWithRGBABytes(255, 128, 0, 255);  // orange
 All hue/saturation/value/lightness are `float` in `[0.0, 1.0]`. Non-inline functions live in `CGColor.c`.
 
 ```c
-// HSL (src/CGColor.h:226)
+// HSL
 CGColor c = CGColorMakeWithHSL(0.6, 0.8, 0.5);       // blue hue, sat 80%, light 50%
 
-// HSV (src/CGColor.h:252)
+// HSV
 CGColor c = CGColorMakeWithHSV(0.6, 0.8, 0.9);       // blue hue, sat 80%, value 90%
 
-// HSB — clamps s/b, hue wraps via fmodf (src/CGColor.h:277)
+// HSB — clamps s/b, hue wraps via fmodf
 CGColor c = CGColorMakeWithHSB(1.0, 1.0, 0.5);       // hue=1.0 == hue=0.0 (red)
 ```
 
@@ -86,8 +86,8 @@ CGColor m = CGColorDesaturate(base, 0.5);           // multiply sat by 0.5
 CGColor i = CGColorInvertRGB(base);                 // invert RGB, keep alpha
 CGColor a = CGColorMultiplyAlpha(base, 0.5);        // scale alpha
 
-// Text contrast (src/CGColor.h:497)
-CGColor text = CGColorSuggestTextColor(background); // black if gray≥0.5, else white
+// Text contrast — uses WCAG luminance threshold (~0.179)
+CGColor text = CGColorSuggestTextColor(background); // black if luminance > 0.179, else white
 ```
 
 ## Interpolation (animation)
@@ -110,8 +110,58 @@ CGColor mid = CGColorMakeWithInterpolatedHSBAComponents(start_hsba, end_hsba, 0.
 
 ## Sorting colors
 
-`CGColorCompare` sorts visually via YUV space (`src/CGColor.h:616`):
+`CGColorCompare` sorts visually via YUV space:
 
 ```c
 int cmp = CGColorCompare(color1, color2);  // luminance first, then U, then V
+```
+
+## sRGB and Luminance
+
+CGColor stores gamma-encoded sRGB. Functions that need linear light linearize internally.
+
+```c
+// Convert a single component to linear light and back
+float lin = CGColorComponentGetLinear(0.5f);   // ≈ 0.214
+float enc = CGColorComponentMakeWithLinear(lin); // ≈ 0.5
+
+// Get all linear components at once
+float linear[4];
+CGColorGetLinearRGBAComponents(color, linear);  // alpha unchanged
+
+// Create a color from linear components
+CGColor c = CGColorMakeWithLinearRGBAComponents(linear);
+```
+
+### Relative Luminance and WCAG contrast
+
+```c
+// CGColorGetLuminance: linearizes, then Rec. 709
+float lum = CGColorGetLuminance(color);  // 0.0 (black) to 1.0 (white)
+
+// CGColorGetContrastRatio: WCAG 2.x formula, returns 1.0 to 21.0
+float cr = CGColorGetContrastRatio(text, background);
+if(cr < 4.5f)
+   printf("fails WCAG AA for normal text\n");
+```
+
+### CGColorSuggestTextColor uses luminance
+
+```c
+// Internally uses CGColorGetLuminance with threshold 0.179
+// (the WCAG equal-contrast crossover point for black vs white)
+CGColor text = CGColorSuggestTextColor(background);
+```
+
+### OKLab — perceptually uniform
+
+OKLab linearizes sRGB internally. Components are L (lightness 0–1),
+a (green–red ≈ ±0.5), b (blue–yellow ≈ ±0.5).
+
+```c
+float Lab[4];
+CGColorGetOKLabComponents(color, Lab);
+// Lab[0]=L, Lab[1]=a, Lab[2]=b, Lab[3]=alpha
+
+CGColor c = CGColorMakeWithOKLab(0.6f, 0.1f, -0.1f, 1.0f);
 ```

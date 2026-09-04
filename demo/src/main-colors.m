@@ -12,7 +12,6 @@ enum ColorModel
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              square;
    CGRect              rows[ 6];
@@ -20,7 +19,6 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
    NSUInteger          i;
    NSUInteger          x, y;
    CGRect              rect;
-   struct NVGpaint     paint;
    CGColor             from;
    CGColor             to;
    enum ColorModel     model;
@@ -35,7 +33,6 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
    model = (long) ([context numberOfFrames] / 30) % 3;
 
-   vg = CGContextGetNVGContext( context);
    for( y = 0; y < 6; y++)
    {
       for( x = 0; x < 10; x++)
@@ -62,28 +59,27 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
          rect = grid[ y][ x];
 
          square = CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
-         nvgBeginPath( vg);
+         CGContextBeginPath( context);
 
-         nvgMoveTo(vg, CGRectGetMidX( square), CGRectGetMinY( square));
-         nvgLineTo(vg, CGRectGetMaxX( square), CGRectGetMaxY( square));
-         nvgLineTo(vg, CGRectGetMinX( square), CGRectGetMaxY( square));
-         nvgClosePath(vg);
+         CGContextMoveTo( context, CGPointMake( CGRectGetMidX( square), CGRectGetMinY( square)));
+         CGContextLineTo( context, CGPointMake( CGRectGetMaxX( square), CGRectGetMaxY( square)));
+         CGContextLineTo( context, CGPointMake( CGRectGetMinX( square), CGRectGetMaxY( square)));
+         CGContextClosePath( context);
 
-
-         paint = nvgLinearGradient(vg, CGRectGetMinX( square), CGRectGetMinY( square),
-                                       CGRectGetMaxX( square), CGRectGetMaxY( square),
-                                       from, to);
-         nvgFillPaint(vg, paint);
-         nvgFill(vg);
+         CGContextSetFillLinearGradient( context,
+                                         CGPointMake( CGRectGetMinX( square), CGRectGetMinY( square)),
+                                         CGPointMake( CGRectGetMaxX( square), CGRectGetMaxY( square)),
+                                         from, to);
+         CGContextFill( context);
       }
    }
 
    [context useFontWithNameUTF8String:"sans"];
-   nvgFontSize( vg, 32);
-   nvgFontBlur( vg, 3.0);
-   nvgTextColor( vg, [UIColor whiteColor]);
-   nvgTextBackgroundColor( vg, [UIColor whiteColor]);
-   nvgText( vg, 20, CGRectGetMaxY( canvas) - 60, name, NULL);
+   CGContextFontSize( context, 32);
+   CGContextFontBlur( context, 3.0);
+   CGContextTextColor( context, [UIColor whiteColor]);
+   CGContextTextBackgroundColor( context, [UIColor whiteColor]);
+   CGContextText( context, CGPointMake( 20, CGRectGetMaxY( canvas) - 60), name, 0);
    return( YES);
 }
 

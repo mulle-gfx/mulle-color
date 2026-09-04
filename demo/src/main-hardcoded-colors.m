@@ -323,20 +323,20 @@ static NSUInteger   index_in_color_table( uint32_t color)
 }
 
 
-static void   drawColorRect( struct NVGcontext *vg, CGRect rect, NSUInteger i)
+static void   drawColorRect( CGContext *context, CGRect rect, NSUInteger i)
 {
    CGColor   color;
 
    color  = CGColorMakeWithHexColor( color_table[ i].value);
 
-   nvgBeginPath( vg);
-   nvgRect( vg, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
-   nvgFillColor( vg, color);
-   nvgFill( vg);
+   CGContextBeginPath( context);
+   CGContextRect( context, rect);
+   CGContextFillColor( context, color);
+   CGContextFill( context);
 }
 
 
-static void   drawColorText( struct NVGcontext *vg, CGRect rect, NSUInteger i)
+static void   drawColorText( CGContext *context, CGRect rect, NSUInteger i)
 {
    CGColor   color;
    float     luminance;
@@ -345,11 +345,11 @@ static void   drawColorText( struct NVGcontext *vg, CGRect rect, NSUInteger i)
 
    luminance = CGColorGetGray( color);
    if( luminance > 0.33)
-      nvgTextColor( vg, [UIColor blackColor]);
+      CGContextTextColor( context, [UIColor blackColor]);
    else
-      nvgTextColor( vg, [UIColor whiteColor]);
-   nvgTextBackgroundColor( vg, color);
-   nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, color_table[ i].name, NULL);
+      CGContextTextColor( context, [UIColor whiteColor]);
+   CGContextTextBackgroundColor( context, color);
+   CGContextText( context, CGPointMake( CGRectGetMidX( rect), CGRectGetMaxY( rect) - 2), color_table[ i].name, 0);
 }
 
 
@@ -388,9 +388,9 @@ static struct CGPixelPoint   getRowColumn( CGRect canvas, CGPoint location)
 }
 
 
-static void   drawGrid( struct NVGcontext *vg,
+static void   drawGrid( CGContext *context,
                         CGRect grid[ COLUMNS][ ROWS],
-                        void (*f)( struct NVGcontext *, CGRect, NSUInteger))
+                        void (*f)( CGContext *, CGRect, NSUInteger))
 {
    NSUInteger   i;
    NSUInteger   x, y;
@@ -440,7 +440,7 @@ static void   drawGrid( struct NVGcontext *vg,
 
          if( i < n_color_table)
          {
-            (*f)( vg, rect, i);
+            (*f)( context, rect, i);
          }
          ++i;
       }
@@ -449,7 +449,6 @@ static void   drawGrid( struct NVGcontext *vg,
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              grid[ COLUMNS][ ROWS];
    CGRect              rect;
@@ -462,9 +461,8 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
    getGrid( canvas, grid);
 
-   vg = CGContextGetNVGContext( context);
-   nvgFontSize( vg, 11);
-   nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
+   CGContextFontSize( context, 11);
+   CGContextCombinedTextAlignment( context, CGTextAlignCenter | CGTextAlignBottom);
 
    draggedColorIndex = index_in_color_table( draggedColor);
    fprintf( stderr, "draggedColorIndex: %tu (%tu/%tu)\n",
@@ -473,19 +471,19 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
                         draggedRowColumn.y);
 
    // draw color rects
-   drawGrid( vg, grid, drawColorRect);
+   drawGrid( context, grid, drawColorRect);
 
    // draw text if enough space
    if( grid[ 0][ 0].size.height >= 11.0 && grid[ 0][ 0].size.width >= 48.0)
-      drawGrid( vg, grid, drawColorText);
+      drawGrid( context, grid, drawColorText);
 
    if( draggedColorIndex != NSNotFound)
    {
       rect.size   = grid[ draggedRowColumn.x][ draggedRowColumn.y].size;
       rect.origin = CGPointOffset( mouseLocation, - rect.size.width / 3.0, -rect.size.height / 3.0);
 
-      drawColorRect( vg, rect, draggedColorIndex);
-      drawColorText( vg, rect, draggedColorIndex);
+      drawColorRect( context, rect, draggedColorIndex);
+      drawColorText( context, rect, draggedColorIndex);
    }
 
    return( YES);

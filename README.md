@@ -15,16 +15,15 @@ should have no problems reducing many of the functions to close to nothing.
 | Name                          | Description
 | ------------------------------|-------------------------
 | CGColorMake                   | shortcut for CGColorMakeWithRGBA
-| CGColorMakeWithRGB            | calls CGColorMakeRGBA which alpha 1.0
+| CGColorMakeWithRGB            | construct an opaque color from r, g, b (alpha 1.0)
 | CGColorMakeWithRGBA           | the most basic color construction function
-| CGColorMakeWithGray           | construct a gray scale color
-| CGColorMakeWithGrayOpaque     | specify a gray level, with alpha implicitly 1.0
-| CGColorMakeWithHSLA           |
-| CGColorMakeWithHSL            | [https://en.wikipedia.org/wiki/HSL_and_HSV]()
+| CGColorMakeWithGray           | construct a gray scale color with alpha 1.0
+| CGColorMakeWithHSLA           | construct a color from hue, saturation, lightness and alpha
+| CGColorMakeWithHSL            | [HSL and HSV](https://en.wikipedia.org/wiki/HSL_and_HSV)
 | CGColorMakeWithHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
-| CGColorMakeWithHSV            |
-| CGColorMakeWithHSB            | This is similiar to HSV, but the color components can "overshoot" the 0.0 to 1.0 range, which | can be useful for animation
-| CGColorMakeWithHSBA           | [https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html]()
+| CGColorMakeWithHSV            | construct a color from hue, saturation and value
+| CGColorMakeWithHSB            | similar to HSV, but the components may "overshoot" the 0.0 to 1.0 range, which is useful for animation
+| CGColorMakeWithHSBA           | [HSB color system](https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html)
 | CGColorMakeRandom             | Sometimes useful for debugging
 | CGColorMakeRandomOpaque       |
 | CGColorMakeWithUTF8String     | accepts hex color strings like '#fff' but also common color names like "goldenrod"
@@ -48,30 +47,31 @@ storage.
 
 | Name                         | Description
 |------------------------------|-------------------------
-| CGAlphaIsTransparent         |
-| CGAlphaIsOpaque              |
+| CGAlphaIsTransparent         | 1.0 if alpha rounds to fully transparent at 16 bit depth
+| CGAlphaIsOpaque              | 1.0 if alpha rounds to fully opaque at 16 bit depth
 
 #### Color information functions
 
 | Name                         | Description
 |------------------------------|-------------------------
-| CGColorGetNumberOfComponents |
-| CGColorGetComponents         |
-| CGColorGetGray               | the gray level is actually not just (r+g+b) / 3, but rather
-| CGColorGetAlpha              |
+| CGColorGetNumberOfComponents | always 4 (RGBA)
+| CGColorGetRGBAComponents     | copy the red, green, blue, alpha values into an array
+| CGColorGetGray               | the gray level is not just (r+g+b) / 3, but Rec. 709 luminance weighted towards green, scaled by alpha
+| CGColorGetAlpha              | the alpha component
 | CGColorGetHSLAComponents     |
 | CGColorGetHSVAComponents     |
 | CGColorGetHSBAComponents     |
-| CGColorIsTransparent         |
-| CGColorIsOpaque              |
-| CGColorEqualToColor          |
+| CGColorIsTransparent         | 1.0 if the alpha is effectively zero
+| CGColorIsOpaque              | 1.0 if the alpha is effectively 1.0
+| CGColorEqualToColor          | bitwise comparison of all four components
 
 #### Color operations
 
 | Name                         | Description
 |------------------------------|-------------------------
-| CGColorMakeDimmedColor       | Turn down the brightness by a specific value
-| CGColorMakeBrightenedColor   | Turn up the brigness by a specific value
+| CGColorDim                   | Turn down the brightness by a specific value (via HSL)
+| CGColorLighten               | Turn up the brightness by a specific value (via HSL)
+| CGColorSuggestTextColor      | pick black or white text, whichever contrasts better on the background
 
 
 
@@ -83,6 +83,32 @@ storage.
 
 
 
+## Documentation & Guides
+
+* [API Summary](asset/dox/api/toc)
+* [Coder Guide](asset/howto/coder/mulle-color)
+
+## Usage
+
+Pick a readable text color for an arbitrary background:
+
+``` c
+#include <mulle-color/mulle-color.h>
+
+int  main( void)
+{
+   CGColor  bg = CGColorMakeWithGray( 0.9f);      /* light gray */
+   CGColor  fg = CGColorSuggestTextColor( bg);    /* black or white? */
+
+   printf( "background gray %.2f -> text %s\n",
+           CGColorGetGray( bg),
+           CGColorGetGray( fg) < 0.5 ? "black" : "white");
+   return( 0);
+}
+```
+
+`CGColorGetGray` is not a naive average: it uses Rec. 709 luminance
+coefficients, which weigh green strongest.
 
 
 ### You are here

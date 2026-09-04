@@ -9,7 +9,6 @@
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              rows[ ROWS];
    CGRect              grid[ ROWS][ COLS];
@@ -19,8 +18,6 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
    float               factor;
    float               value;
    char                *text;
-
-   vg = CGContextGetNVGContext( context);
 
    factor = CGContextGetBackAndForthAnimationFactor( context, 480.0f);
    value  = -1.5 + factor * 3.0;
@@ -41,7 +38,7 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
          {
          case 0 : // RGB
             text  = "RGBA";
-            mvgFillRectWithColor( vg, rect, CGColorMakeBlack());
+            CGContextFillRectWithColor( context, rect, CGColorMakeBlack());
             color = CGColorMakeWithRGBA( 1.0, 0, 0, CGFloatClampToUnity( value));
             break;
 
@@ -61,17 +58,17 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
             break;
          }
 
-         mvgFillRectWithColor( vg, rect, color);
-         mvgStrokeRectWithColor( vg, rect, 1.0, CGColorMakeBlack());
+         CGContextFillRectWithColor( context, rect, color);
+         CGContextStrokeRectWithColor( context, rect, 1.0, CGColorMakeBlack());
 
-         mvgTextColor( vg, CGColorSuggestTextColor( color));
-         mvgTextBackgroundColor( vg, color);
-         mvgTextInRect( vg,
-                        text,
-                        (size_t) -1,
-                        CGRectInset( rect, 20, 10),
-                        CGRectGetCenterPoint,
-                        0);
+         CGContextTextColor( context, CGColorSuggestTextColor( color));
+         CGContextTextBackgroundColor( context, color);
+         CGContextTextInRect( context,
+                              text,
+                              (size_t) -1,
+                              CGRectInset( rect, 20, 10),
+                              CGContentModeCenterPoint,
+                              0);
       }
    }
    return( YES);

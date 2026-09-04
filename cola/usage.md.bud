@@ -1,0 +1,39 @@
+## Usage
+
+Pick a readable text color for an arbitrary background:
+
+``` c
+#include <mulle-color/mulle-color.h>
+
+int  main( void)
+{
+   CGColor  bg = CGColorMakeWithGray( 0.9f);      /* light gray */
+   CGColor  fg = CGColorSuggestTextColor( bg);    /* black or white? */
+
+   printf( "background gray %.2f -> text %s\n",
+           CGColorGetGray( bg),
+           CGColorGetGray( fg) < 0.5 ? "black" : "white");
+   return( 0);
+}
+```
+
+`CGColorGetGray` is a fast display-referred luma using Rec. 709 coefficients
+in gamma space, scaled by alpha. For physically correct brightness use
+`CGColorGetLuminance`, which linearizes first.
+
+Check WCAG contrast compliance:
+
+``` c
+#include <mulle-color/mulle-color.h>
+
+int  main( void)
+{
+   CGColor  text = CGColorMakeWithUTF8String( "#333333");
+   CGColor  bg   = CGColorMakeWithUTF8String( "#f0f0f0");
+   float    cr   = CGColorGetContrastRatio( text, bg);
+
+   printf( "contrast ratio: %.1f:1 (%s AA for normal text)\n",
+           cr, cr >= 4.5f ? "passes" : "fails");
+   return( 0);
+}
+```

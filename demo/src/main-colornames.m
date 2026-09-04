@@ -9,7 +9,6 @@
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              square;
    CGRect              columns[ COLUMNS];
@@ -36,9 +35,8 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
       [context useFontWithNameUTF8String:"sans"];
 
-      vg = CGContextGetNVGContext( context);
-      nvgFontSize( vg, 11);
-      nvgTextAlign( vg, NVG_ALIGN_CENTER | NVG_ALIGN_BOTTOM);
+      CGContextFontSize( context, 11);
+      CGContextCombinedTextAlignment( context, CGTextAlignCenter | CGTextAlignBottom);
 
       i  = 0;
       for( y = 0; y < nRows; y++)
@@ -52,10 +50,10 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
                square = rect; // CGSizePlaceInRectWithAspectCorrection( CGSizeMake( 1, 1), rect, NO);
                color  = CGColorMakeWithNameAtIndex( i);
 
-               nvgBeginPath( vg);
-               nvgRect( vg, square.origin.x, square.origin.y, square.size.width, square.size.height);
-               nvgFillColor( vg, color);
-               nvgFill( vg);
+               CGContextBeginPath( context);
+               CGContextRect( context, square);
+               CGContextFillColor( context, color);
+               CGContextFill( context);
             }
             ++i;
          }
@@ -77,12 +75,12 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
                fprintf( stderr, "%s: %g %s\n", CGColorNameAtIndex( i), luminance, CGColorUTF8String( color));
 
                if( luminance > 0.33)
-                  nvgTextColor( vg, [UIColor blackColor]);
+                  CGContextTextColor( context, [UIColor blackColor]);
                else
-                  nvgTextColor( vg, [UIColor whiteColor]);
-               nvgTextBackgroundColor( vg, color);
+                  CGContextTextColor( context, [UIColor whiteColor]);
+               CGContextTextBackgroundColor( context, color);
 
-               nvgText( vg, CGRectGetMidX( rect), CGRectGetMaxY( rect) -2, CGColorNameAtIndex( i), NULL);
+               CGContextText( context, CGPointMake( CGRectGetMidX( rect), CGRectGetMaxY( rect) - 2), CGColorNameAtIndex( i), 0);
             }
             ++i;
          }

@@ -1,6 +1,25 @@
-<!-- Keywords: lossy, clamping, hue wrap, assertions, OKLab experimental -->
+<!-- Keywords: lossy, clamping, hue wrap, assertions, OKLab, sRGB, luminance, premultiplied -->
 
 # Quirks
+
+## Color model: gamma-encoded sRGB with straight alpha
+
+`CGColor` stores gamma-encoded (non-linear) sRGB with **straight** (non-premultiplied) alpha. This matches UIColor, nanovg's public API, and CSS hex notation (`#ff8844`).
+
+- **nanovg premultiplies internally** at the shader-uniform boundary. Do not feed it premultiplied colors.
+- **HSL/HSV/HSB** operations work in gamma space — matching CSS and design tools. `CGColorDim` behaves like CSS `brightness()`.
+- **Functions requiring linear light** (OKLab, `CGColorGetLuminance`, `CGColorGetContrastRatio`) linearize and re-encode internally. The stored representation never changes.
+- **GPU blending** happens in gamma space (no `GL_FRAMEBUFFER_SRGB`). CPU compositing (when added) will match.
+- **Extended range / P3 is not supported.** Components are clamped to `[0.0, 1.0]`.
+
+## CGColorGetGray vs CGColorGetLuminance
+
+`CGColorGetGray` applies Rec. 709 coefficients directly to the gamma-encoded values and scales by alpha. This is a cheap **luma** (Y') — suitable for sorting, quick thresholding, and compatibility with older code.
+
+`CGColorGetLuminance` linearizes all three channels first, then applies Rec. 709 coefficients. The result is proper **relative luminance** (Y) as defined by WCAG 2.x and IEC 61966-2-1. Use it for:
+- WCAG contrast ratio calculations
+- `CGColorSuggestTextColor` (which uses it internally)
+- Any comparison where "lighter" must mean "more photons"
 
 ## Range assertions in debug only
 
@@ -20,15 +39,15 @@ All HS* creation functions treat hue `1.0` as identical to hue `0.0` (red). The 
 
 ## HSB component clamping differs from HSV
 
-HSB clamps saturation and brightness to `[0.0, 1.0]` and wraps negative hues via `fmodf` with absolute value. HSV clamps h via `fmodf` but **does not** clamp sat/value (`src/CGColor.h:274-277` comment). When animated values can overshoot, prefer HSB — it handles overshoot gracefully for animation.
+HSB clamps saturation and brightness to `[0.0, 1.0]` and wraps negative hues via `fmodf` with absolute value. HSV only asserts h in `[0.0, 1.0]` in debug builds and **does not** clamp sat/value — the R, G, B output is clamped, but inputs are not. When animated values can overshoot, prefer HSB — it handles overshoot gracefully for animation.
 
 ## Color equality is memcmp
 
 `CGColorEqualToColor` uses exact bitwise `memcmp` over 16 bytes (`src/CGColor.h:607-608`). Slightly different float paths (e.g., `0.0` vs `-0.0`, or different rounding from RGB→HSL→RGB) will produce inequality even if colors appear identical.
 
-## OKLab is experimental
+## OKLab conversion linearizes sRGB
 
-`src/CGColor.h:298-299` marks OKLab as `// TODO: this is experimental, not sure if 100% correct`. Round-trips are lossy and outputs outside `[0, 1]` are clamped. Only use if you understand OKLab limitations.
+`CGColorGetOKLabComponents` and `CGColorMakeWithOKLabComponents` linearize sRGB before applying the OKLab matrices (which are defined on linear sRGB), and re-encode after the inverse. Round-trips are lossy only for colors that map outside the sRGB gamut in the intermediate step. The output components are `Lab[0]` = L (perceptual lightness 0–1), `Lab[1]` = a (green–red), `Lab[2]` = b (blue–yellow), `Lab[3]` = alpha.
 
 ## CGColorDiff is the same size as CGColor
 

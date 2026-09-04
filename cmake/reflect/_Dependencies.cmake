@@ -36,34 +36,41 @@ if( COLLECT_DEPENDENCY_LIBRARIES_AS_NAMES)
    list( APPEND DEPENDENCY_LIBRARIES "mulle-hexcolor")
 else()
    if( NOT MULLE__HEXCOLOR_LIBRARY)
-      find_library( MULLE__HEXCOLOR_LIBRARY NAMES
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${MULLE_PREFERRED_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${MULLE_FALLBACK_LIBRARY_SUFFIX}
-         mulle-hexcolor
-         NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
-      )
-      if( NOT MULLE__HEXCOLOR_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+      foreach( _TMP_MULLE__HEXCOLOR_LIBRARY_TARGET mulle-hexcolor)
+         if( TARGET ${_TMP_MULLE__HEXCOLOR_LIBRARY_TARGET})
+            set( MULLE__HEXCOLOR_LIBRARY ${_TMP_MULLE__HEXCOLOR_LIBRARY_TARGET})
+            break()
+         endif()
+      endforeach()
+      if( NOT MULLE__HEXCOLOR_LIBRARY)
          find_library( MULLE__HEXCOLOR_LIBRARY NAMES
             ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
             ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${MULLE_PREFERRED_LIBRARY_SUFFIX}
             ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
             ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${MULLE_FALLBACK_LIBRARY_SUFFIX}
             mulle-hexcolor
+            NO_CMAKE_SYSTEM_PATH NO_SYSTEM_ENVIRONMENT_PATH NO_CMAKE_FIND_ROOT_PATH
          )
+         if( NOT MULLE__HEXCOLOR_LIBRARY AND NOT DEPENDENCY_IGNORE_SYSTEM_LIBARIES)
+            find_library( MULLE__HEXCOLOR_LIBRARY NAMES
+               ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+               ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${MULLE_PREFERRED_LIBRARY_SUFFIX}
+               ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
+               ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${MULLE_FALLBACK_LIBRARY_SUFFIX}
+               mulle-hexcolor
+            )
+         endif()
       endif()
       message( STATUS "MULLE__HEXCOLOR_LIBRARY is ${MULLE__HEXCOLOR_LIBRARY}")
-      #
-      # The order looks ascending, but due to the way this file is read
-      # it ends up being descending, which is what we need.
-      #
-      if( MULLE__HEXCOLOR_LIBRARY)
+   endif()
+   if( MULLE__HEXCOLOR_LIBRARY)
          #
          # Add MULLE__HEXCOLOR_LIBRARY to DEPENDENCY_LIBRARIES list.
          # Disable with: `mulle-sourcetree mark mulle-hexcolor no-cmake-add`
          #
-         list( APPEND DEPENDENCY_LIBRARIES ${MULLE__HEXCOLOR_LIBRARY})
+         if( NOT ${MULLE__HEXCOLOR_LIBRARY} IN_LIST DEPENDENCY_LIBRARIES)
+            list( APPEND DEPENDENCY_LIBRARIES ${MULLE__HEXCOLOR_LIBRARY})
+         endif()
          #
          # Inherit information from dependency.
          # Encompasses: no-cmake-searchpath,no-cmake-dependency,no-cmake-loader
@@ -106,13 +113,12 @@ else()
                message( STATUS "${_TMP_MULLE__HEXCOLOR_DIR} not found")
             endif()
          endforeach()
-      else()
-         # Disable with: `mulle-sourcetree mark mulle-hexcolor no-require-link`
-         message( SEND_ERROR "MULLE__HEXCOLOR_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
+   else()
+      # Disable with: `mulle-sourcetree mark mulle-hexcolor no-require-link`
+      message( SEND_ERROR "MULLE__HEXCOLOR_LIBRARY was not found in ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_PREFERRED_LIBRARY_PREFIX}mulle-hexcolor${MULLE_PREFERRED_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${CMAKE_DEBUG_POSTFIX}${MULLE_FALLBACK_LIBRARY_SUFFIX}
 ${MULLE_FALLBACK_LIBRARY_PREFIX}mulle-hexcolor${MULLE_FALLBACK_LIBRARY_SUFFIX}
 mulle-hexcolor")
-      endif()
    endif()
 endif()

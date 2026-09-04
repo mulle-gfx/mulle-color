@@ -9,7 +9,6 @@
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              rows[ ROWS];
    CGRect              subrows[ 2];
@@ -20,8 +19,6 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
    CGColor             startColor;
    CGColor             endColor;
    NSUInteger          i;
-
-   vg = CGContextGetNVGContext( context);
 
    canvas = [layer canvas];
    canvas = CGRectInset( canvas, 5.0f, 5.0f);
@@ -45,19 +42,19 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
          CGRectPartitionVertically( rect, 0.0, 2, subrows);
          CGRectPartitionHorizontally( subrows[ 0], 0.0, 2, subcols);
-         mvgFillRectWithColor( vg, CGRectInset( CGRectIntegral( subcols[ 0]), 1.0, 1.0), startColor);
-         mvgFillRectWithColor( vg, CGRectInset( CGRectIntegral( subcols[ 1]), 1.0, 1.0), endColor);
+         CGContextFillRectWithColor( context, CGRectInset( CGRectIntegral( subcols[ 0]), 1.0, 1.0), startColor);
+         CGContextFillRectWithColor( context, CGRectInset( CGRectIntegral( subcols[ 1]), 1.0, 1.0), endColor);
    
          CGRectPartitionHorizontally( CGRectInset( CGRectIntegral( subrows[ 1]), 1.0, 1.0), 
                                       0.0, 
                                       5, 
                                       subcols);
          for( i = 0; i < 5; i++)
-            mvgFillRectWithColor( vg, 
-                                  CGRectIntegral( subcols[ i]), 
-                                  CGColorInterpolate( startColor, endColor, i / 4.0));
+            CGContextFillRectWithColor( context,
+                                        CGRectIntegral( subcols[ i]),
+                                        CGColorInterpolate( startColor, endColor, i / 4.0));
 
-         mvgStrokeRectWithColor( vg, CGRectExtrude( rect, 0.5, 0.5), 1.0, CGColorMakeGray());
+         CGContextStrokeRectWithColor( context, CGRectExtrude( rect, 0.5, 0.5), 1.0, CGColorMakeGray());
       }
    }
    return( YES);

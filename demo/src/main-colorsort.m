@@ -13,7 +13,6 @@ static CGRect   grid[ COLORS_H][ COLORS_W];
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    NSUInteger          i;
    NSUInteger          x, y;
@@ -26,17 +25,16 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
    for( i = 0; i < COLORS_H; i++)
       CGRectPartitionHorizontally( rows[ i], 1.0, COLORS_W, grid[ i]);
 
-   vg = CGContextGetNVGContext( context);
    for( y = 0; y < COLORS_H; y++)
    {
       for( x = 0; x < COLORS_W; x++)
       {
          rect = grid[ y][ x];
 
-         nvgBeginPath( vg);
-         nvgRect( vg, rect.origin.x, rect.origin.y, rect.size.width, rect.size.height);
-         nvgFillColor(vg, colors[ y][ x]);
-         nvgFill(vg);
+         CGContextBeginPath( context);
+         CGContextRect( context, rect);
+         CGContextFillColor( context, colors[ y][ x]);
+         CGContextFill( context);
       }
    }
    return( YES);

@@ -6,7 +6,7 @@
    "license" : "UNLICENSED",
    "repo" : "mulle-gfx/mulle-color",
    "src" : [
-      "asset/dox/TOC.md",
+      "asset/dox/api/toc/index.md",
       "src/CGColor.c",
       "src/CGColor.h",
       "src/CGColorConstants.h",

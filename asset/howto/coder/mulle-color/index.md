@@ -21,6 +21,8 @@ mulle-sde api cat mulle-color
 | **RGBA creation** | `CGColorMake`, `CGColorMakeWithRGBA`, byte variants, gray variants | The primary color type — always RGBA storage |
 | **HSL/HSV/HSB** | `CGColorMakeWithHSL[A]`, `CGColorMakeWithHSV[A]`, `CGColorMakeWithHSB[A]` | Model conversion for animation/theming |
 | **Hex & named colors** | `CGColorMakeWithHexColor`, `CGColorMakeWithUTF8String`, `CGColorMakeRed()` etc. | Compact storage, user input parsing, constants |
+| **sRGB & Luminance** | `CGColorComponentGetLinear`, `CGColorGetLuminance`, `CGColorGetContrastRatio`, `CGColorGetLinearRGBAComponents` | Linear-light operations, WCAG accessibility |
+| **OKLab** | `CGColorGetOKLabComponents`, `CGColorMakeWithOKLab` | Perceptually uniform color space (linearizes internally) |
 | **Color manipulation** | `CGColorDim`, `CGColorLighten`, `CGColorSaturate`, `CGColorDesaturate`, invert, alpha ops, `CGColorSuggestTextColor` | Adjust brightness, saturation, alpha |
 | **Interpolation** | `CGColorInterpolate`, `CGHSBAComponentsPrepareForInterpolation`, `CGColorDiff` | Smooth animation between colors |
 

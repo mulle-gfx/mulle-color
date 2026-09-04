@@ -34,7 +34,7 @@ static void   drawGridInRect( CGContext  *context, CGRect rect)
 
    image = [context imageWithRGBABytes:imagedata
                             bitmapSize:CGPixelSizeMake( 8, 8)
-                          textureFlags:NVG_IMAGE_REPEATX|NVG_IMAGE_REPEATY
+                          textureFlags:CGImageFlagRepeatX|CGImageFlagRepeatY
                         nameUTF8String:NULL
                            resourceKey:MulleUIResourceStorageKey( grid)];
    [image drawRect:rect
@@ -45,14 +45,13 @@ static void   drawGridInRect( CGContext  *context, CGRect rect)
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              rect;
-   struct NVGpaint     paint;
    CACircle            circle;
    CACircle            gradientCircle;
    CACircle            nextCircle;
    CGGradient          *gradient;
+   CGPaint             *paint;
    NSUInteger          i;
    NSUInteger          n;
    CGFloat             alpha;
@@ -70,73 +69,70 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
       CGColorDataViolet
    };
 
-   n      = sizeof( colors) / sizeof(NVGcolor) - 1;
+   n      = sizeof( colors) / sizeof( CGColor) - 1;
    factor = CGContextGetBackAndForthAnimationFactor( context, 60);
 
-   vg     = CGContextGetNVGContext( context);
    canvas = [layer canvas];
 
 
-   mvgFillRectWithColor( vg, canvas, CGColorMakeBlack());
+   CGContextFillRectWithColor( context, canvas, CGColorMakeBlack());
 
    /* 1 */
-   mvgSave( vg);
+   CGContextSave( context);
    {
       alpha = 0.5 + 0.05 * factor;
-      mvgGlobalCompositeOperation( vg, NVG_LIGHTER);
+      CGContextGlobalCompositeOperation( context, CGCompositeOperationLighter);
       gradient = [CGGradient gradientWithStartColor:CGColorBySettingAlpha( CGColorMakeRed(), alpha)
                                            endColor:CGColorBySettingAlpha( CGColorMakeBlack(), alpha)
                                            rotation:0.125];
-      mvgFillRectWithGradient( vg, canvas, gradient);
+      CGContextFillRectWithPaintable( context, canvas, gradient);
       gradient = [CGGradient gradientWithStartColor:CGColorBySettingAlpha( CGColorMakeLimeGreen(), alpha)
                                            endColor:CGColorBySettingAlpha( CGColorMakeBlack(), alpha)
                                            rotation:0.125 + 0.25];
-      mvgFillRectWithGradient( vg, canvas, gradient);
+      CGContextFillRectWithPaintable( context, canvas, gradient);
       gradient = [CGGradient gradientWithStartColor:CGColorBySettingAlpha( CGColorMakeBlue(), alpha)
                                            endColor:CGColorBySettingAlpha( CGColorMakeBlack(), alpha)
                                            rotation:0.75];
-      mvgFillRectWithGradient( vg, canvas, gradient);
+      CGContextFillRectWithPaintable( context, canvas, gradient);
 
       /* 2 */
       drawGridInRect( context, canvas);
    }
-   mvgRestore( vg);
+   CGContextRestore( context);
 
 
    /* 3 */
    rect   = CGRectInset( canvas, SPACE, SPACE);
-   circle = CACircleMakeWithPointAndRadius( CGRectGetBottom( rect), rect.size.width / 2 + (8.0 * factor));
+   circle = CACircleMakeWithCenterAndRadius( CGRectGetBottom( rect), rect.size.width / 2 + (8.0 * factor));
    width  = (CGFloat) WIDTH - (8.0 * factor);
    strip  = (CGFloat) width / n;
 
-   mvgSave( vg);
+   CGContextSave( context);
    for( i = 0; i < n; i++)
    {
       nextCircle     = CACircleInset( circle, strip);
-      gradient       = [CGGradient gradientWithStartColor:colors[ i]
-                                                 endColor:colors[ i + 1]];
-      gradient       = [gradient transparentGradient:0.25 + 0.5 * factor];
-      gradientCircle = CACircleMakeWithPointAndRadius( CGPointMake( circle.center.x,
+      gradientCircle = CACircleMakeWithCenterAndRadius( CGPointMake( circle.center.x,
                                                   circle.center.y - strip / 6.0 * factor),
                                      circle.radius);
-      paint          = [gradient radialGradientNVGpaintWithCircle:gradientCircle
-                                                      innerRadius:nextCircle.radius
-                                                       NVGcontext:vg];
+      gradient       = [CGGradient radialGradientWithCircle:gradientCircle
+                                                      color:colors[ i + 1]
+                                                innerRadius:nextCircle.radius
+                                                 innerColor:colors[ i]];
+      paint          = [gradient transparentPaint:0.25 + 0.5 * factor];
 
-      mvgBeginPath( vg);
-      mvgArc( vg, nextCircle, CAAngleWest, CAAngleEast, NVG_CW);
+      CGContextBeginPath( context);
+      CGContextArcFromAngleToAngle( context, nextCircle, CAAngleWest, CAAngleEast, CARotationDirectionClockWise);
 
       // need a little overlap to smudge alias uglies..
       if( i != 0)
          circle = CACircleExtrude( circle, 0.1);
-      mvgArc( vg, circle, CAAngleEast, CAAngleWest, NVG_CCW);
+      CGContextArcFromAngleToAngle( context, circle, CAAngleEast, CAAngleWest, CARotationDirectionCounterClockWise);
 
-      mvgFillPaint( vg, paint);
-      mvgFill( vg);
+      CGContextFillPaintable( context, paint);
 
       circle = nextCircle;
    }
-   mvgRestore( vg);
+   CGContextRestore( context);
    return( YES);
 }
 

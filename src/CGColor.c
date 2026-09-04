@@ -1,3 +1,37 @@
+//
+//  CGColor.c
+//  mulle-color
+//
+//  Copyright (c) 2021 Nat! - Mulle kybernetiK.
+//  All rights reserved.
+//
+//
+//  Redistribution and use in source and binary forms, with or without
+//  modification, are permitted provided that the following conditions are met:
+//
+//  Redistributions of source code must retain the above copyright notice, this
+//  list of conditions and the following disclaimer.
+//
+//  Redistributions in binary form must reproduce the above copyright notice,
+//  this list of conditions and the following disclaimer in the documentation
+//  and/or other materials provided with the distribution.
+//
+//  Neither the name of Mulle kybernetiK nor the names of its contributors
+//  may be used to endorse or promote products derived from this software
+//  without specific prior written permission.
+//
+//  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+//  AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+//  IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+//  ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+//  LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+//  CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+//  SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+//  INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+//  CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+//  ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+//  POSSIBILITY OF SUCH DAMAGE.
+//
 #define _GNU_SOURCE
 
 #include "CGColor.h"
@@ -351,54 +385,84 @@ static inline float   polarAngle( float x, float y)
 
 
 //
-// EXPERIMENTAL
+// OKLab — perceptually uniform color space by Björn Ottosson.
 // https://bottosson.github.io/posts/oklab/
 // https://raphlinus.github.io/color/2021/01/18/oklab-critique.html
 //
-void  CGColorGetOKLabComponents( CGColor color, float rgba[ 4])
+// The OKLab matrices are defined on LINEAR sRGB, so we must linearize
+// the gamma-encoded CGColor components before applying the forward
+// transform, and re-encode after the inverse transform.
+//
+// The output components are:
+//   Lab[0] = L  (perceptual lightness, 0..1)
+//   Lab[1] = a  (green–red axis, roughly -0.5..+0.5)
+//   Lab[2] = b  (blue–yellow axis, roughly -0.5..+0.5)
+//   Lab[3] = alpha (passed through unchanged)
+//
+void  CGColorGetOKLabComponents( CGColor color, float Lab[ 4])
 {
+   float   r_lin, g_lin, b_lin;
    float   l, m, s;
    float   l_, m_, s_;
 
-   l  = 0.4122214708f * color.r + 0.5363325363f * color.g + 0.0514459929f * color.b;
-   m  = 0.2119034982f * color.r + 0.6806995451f * color.g + 0.1073969566f * color.b;
-   s  = 0.0883024619f * color.r + 0.2817188376f * color.g + 0.6299787005f * color.b;
+   // linearize sRGB → linear
+   r_lin = CGColorComponentGetLinear( color.r);
+   g_lin = CGColorComponentGetLinear( color.g);
+   b_lin = CGColorComponentGetLinear( color.b);
 
-   l_ = cbrtf( l); // cube root function
+   // linear sRGB → approximate cone responses (LMS)
+   l  = 0.4122214708f * r_lin + 0.5363325363f * g_lin + 0.0514459929f * b_lin;
+   m  = 0.2119034982f * r_lin + 0.6806995451f * g_lin + 0.1073969566f * b_lin;
+   s  = 0.0883024619f * r_lin + 0.2817188376f * g_lin + 0.6299787005f * b_lin;
+
+   // cube root (perceptual non-linearity)
+   l_ = cbrtf( l);
    m_ = cbrtf( m);
    s_ = cbrtf( s);
 
-   rgba[ 0] = 0.2104542553f * l_ + 0.7936177850f * m_ - 0.0040720468f * s_;
-   rgba[ 1] = 1.9779984951f * l_ - 2.4285922050f * m_ + 0.4505937099f * s_;
-   rgba[ 2] = 0.0259040371f * l_ + 0.7827717662f * m_ - 0.8086757660f * s_;
-   rgba[ 3] = color.a;
+   // LMS → OKLab
+   Lab[ 0] = 0.2104542553f * l_ + 0.7936177850f * m_ - 0.0040720468f * s_;
+   Lab[ 1] = 1.9779984951f * l_ - 2.4285922050f * m_ + 0.4505937099f * s_;
+   Lab[ 2] = 0.0259040371f * l_ + 0.7827717662f * m_ - 0.8086757660f * s_;
+   Lab[ 3] = color.a;
 }
 
 
 //
-// this is a lossy operation, f.e. for values lms: 0,1,0 this will
-// produce rgba value 0.26, g=-0.09, b=-0.01, which needs to be clamped
-// so you can't reverse to get the same lmsa value back
+// OKLab → sRGB (gamma-encoded CGColor).
 //
-CGColor   CGColorMakeWithOKLabComponents( float lmsa[ 4])
+// This is lossy: OKLab values that map to out-of-gamut linear sRGB are
+// clamped to [0, 1] before re-encoding.  A round-trip is therefore not
+// exact for all inputs.
+//
+CGColor   CGColorMakeWithOKLabComponents( float Lab[ 4])
 {
    float l, m, s;
    float l_, m_, s_;
+   float r_lin, g_lin, b_lin;
 
-   l_ = lmsa[ 0] + 0.3963377774f * lmsa[ 1] + 0.2158037573f * lmsa[ 2];
-   m_ = lmsa[ 0] - 0.1055613458f * lmsa[ 1] - 0.0638541728f * lmsa[ 2];
-   s_ = lmsa[ 0] - 0.0894841775f * lmsa[ 1] - 1.2914855480f * lmsa[ 2];
+   // OKLab → LMS (cube-root domain)
+   l_ = Lab[ 0] + 0.3963377774f * Lab[ 1] + 0.2158037573f * Lab[ 2];
+   m_ = Lab[ 0] - 0.1055613458f * Lab[ 1] - 0.0638541728f * Lab[ 2];
+   s_ = Lab[ 0] - 0.0894841775f * Lab[ 1] - 1.2914855480f * Lab[ 2];
 
+   // undo cube root
    l = l_ * l_ * l_;
    m = m_ * m_ * m_;
    s = s_ * s_ * s_;
 
-   return ( CGColorMakeWithRGBA(
-     cg__clampf( +4.0767416621f * l - 3.3077115913f * m + 0.2309699292f * s),
-     cg__clampf( -1.2684380046f * l + 2.6097574011f * m - 0.3413193965f * s),
-     cg__clampf( -0.0041960863f * l - 0.7034186147f * m + 1.7076147010f * s),
-     lmsa[ 3]
-   ));
+   // LMS → linear sRGB
+   r_lin = cg__clampf( +4.0767416621f * l - 3.3077115913f * m + 0.2309699292f * s);
+   g_lin = cg__clampf( -1.2684380046f * l + 2.6097574011f * m - 0.3413193965f * s);
+   b_lin = cg__clampf( -0.0041960863f * l - 0.7034186147f * m + 1.7076147010f * s);
+
+   // linear → gamma-encoded sRGB
+   return( (CGColor) {
+      .r = CGColorComponentMakeWithLinear( r_lin),
+      .g = CGColorComponentMakeWithLinear( g_lin),
+      .b = CGColorComponentMakeWithLinear( b_lin),
+      .a = Lab[ 3]
+   });
 }
 
 
@@ -545,9 +609,13 @@ CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
    gray      = CGColorGetGray( color);
    otherGray = CGColorGetGray( otherColor);
    diff      = fabsf( gray - otherGray);
-   if( diff < margin)
+   if( diff >= margin)
       return( color);
 
+   //
+   // Contrast is insufficient — push color away from otherColor.
+   // (margin - diff) is the shortfall we need to add.
+   //
    if( otherGray > gray)
       return( CGColorDim( color, margin - diff));
    return( CGColorLighten( color, margin - diff));

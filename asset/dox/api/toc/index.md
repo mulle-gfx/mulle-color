@@ -175,16 +175,20 @@ static inline CGColor   CGColorMakeWithHSBComponents( float hsb[ 3]);
 
 HSB differs from HSV: h is clamped via `fmodf` with absolute value (wraps negative hues), s and b are clamped to [0, 1]. Non-inline.
 
-#### Color Creation — OKLab (Experimental)
+#### Color Creation — OKLab (Perceptually Uniform)
 
 ```c
 MULLE__COLOR_GLOBAL
-CGColor   CGColorMakeWithOKLabComponents( float oklab[ 4]);
+CGColor   CGColorMakeWithOKLabComponents( float Lab[ 4]);
 
-static inline CGColor   CGColorMakeWithOKLab( float l, float m, float s, float a);
+static inline CGColor   CGColorMakeWithOKLab( float L, float a, float b, float alpha);
 ```
 
-Converts from OKLab (L, M, S, A) color space. Uses `cbrtf` and matrix multiplications. Values outside [0, 1] are clamped. Lossy — round-trips are not exact. Non-inline.
+Converts from OKLab color space. Linearizes sRGB internally (the matrices are
+defined on linear sRGB). Values outside [0, 1] in the intermediate linear step
+are clamped. Round-trips are not exact for out-of-gamut inputs. The components
+are: `Lab[0]` = L (perceptual lightness, 0–1), `Lab[1]` = a (green–red axis,
+approx ±0.5), `Lab[2]` = b (blue–yellow axis, approx ±0.5), `Lab[3]` = alpha.
 
 #### Color Creation — Random
 
@@ -203,7 +207,9 @@ Uses `rand()`. `CGColorMakeRandom` clears the masked bits of the given color, th
 static inline int    CGColorGetNumberOfComponents( CGColor color);   // always 4
 static inline void   CGColorGetRGBAComponents( CGColor color, float rgba[ 4]);
 static inline float   CGColorGetAlpha( CGColor color);               // returns color.a
-static inline float   CGColorGetGray( CGColor color);                // ITU-R BT.709: 0.2125*r + 0.7154*g + 0.0721*b, scaled by alpha
+static inline float   CGColorGetGray( CGColor color);                // Fast luma: Rec. 709 on gamma values, scaled by alpha
+static inline float   CGColorGetLuminance( CGColor color);           // Proper relative luminance: linearizes first, then Rec. 709 (WCAG)
+static inline float   CGColorGetContrastRatio( CGColor a, CGColor b); // WCAG 2.x contrast ratio (1.0–21.0)
 static inline CGHexColor   CGColorGetHexColor( CGColor color);       // RGBA → packed hex
 
 MULLE__COLOR_GLOBAL
@@ -215,7 +221,20 @@ void  CGColorGetHSVAComponents( CGColor color, float hsva[ 4]);
 static inline void   CGColorGetHSBAComponents( CGColor color, float hsba[ 4]);  // same as GetHSVAComponents
 
 MULLE__COLOR_GLOBAL
-void  CGColorGetOKLabComponents( CGColor color, float lmsa[ 4]);
+void  CGColorGetOKLabComponents( CGColor color, float Lab[ 4]);  // linearizes sRGB internally, output L/a/b/alpha
+```
+
+#### sRGB Transfer Functions
+
+Convert between gamma-encoded sRGB (as stored in `CGColor`) and linear light.
+Use when you need physically meaningful math (luminance, OKLab, perceptually
+uniform interpolation).
+
+```c
+static inline float   CGColorComponentGetLinear( float c);           // sRGB EOTF (gamma → linear)
+static inline float   CGColorComponentMakeWithLinear( float c);      // inverse EOTF (linear → gamma)
+static inline void    CGColorGetLinearRGBAComponents( CGColor color, float linear[ 4]);  // alpha unchanged
+static inline CGColor CGColorMakeWithLinearRGBAComponents( float linear[ 4]);
 ```
 
 #### Alpha and Transparency Tests
@@ -299,7 +318,7 @@ static inline CGColor   CGColorInvertRGBA( CGColor color);  // invert all includ
 static inline CGColor   CGColorSuggestTextColor( CGColor color);
 ```
 
-Returns black (0,0,0,1) if `CGColorGetGray(color) >= 0.5`, white (1,1,1,1) otherwise.
+Returns black (0,0,0,1) if `CGColorGetLuminance(color) > 0.179`, white (1,1,1,1) otherwise. The threshold 0.179 is derived from the WCAG contrast ratio formula — it is the luminance at which black and white text have equal contrast.
 
 ```c
 MULLE__COLOR_GLOBAL
@@ -310,7 +329,7 @@ CGColor   CGColorEnsureContrastWithColorAndMargin( CGColor color,
 static inline CGColor   CGColorEnsureContrastWithColor( CGColor color, CGColor otherColor);
 ```
 
-Returns color unchanged if the grayscale difference between the two colors is less than margin. If the difference is >= margin, adjusts color (dims or lightens) to reduce contrast towards margin. Default margin is 0.25. Non-inline.
+Returns color unchanged if the grayscale difference between the two colors is **at least** `margin`. If the difference is less than margin, adjusts color (dims or lightens) to achieve the required separation. Default margin is 0.25. Non-inline.
 
 ### 3.4. `CGColorConstants.h` — Predefined Color Constants
 

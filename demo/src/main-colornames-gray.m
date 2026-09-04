@@ -22,7 +22,6 @@ static int   compare_color( const void *a, const void *b)
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              columns[ COLUMNS];
    NSUInteger          i;
@@ -58,11 +57,10 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 
          [context useFontWithNameUTF8String:"sans"];
 
-         vg = CGContextGetNVGContext( context);
-         nvgFontSize( vg, 11);
-         nvgTextAlign( vg, NVG_ALIGN_RIGHT | NVG_ALIGN_BOTTOM);
+         CGContextFontSize( context, 11);
+         CGContextCombinedTextAlignment( context, CGTextAlignRight | CGTextAlignBottom);
 
-         nvgShapeAntiAlias( vg, 0);
+         CGContextShapeAntiAlias( context, 0);
          i  = 0;
          for( y = 0; y < nRows; y++)
          {
@@ -73,36 +71,36 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
                   rect   = grid[ x * nRows + y];   // sic
                   color  = colors[ i];
 
-                  nvgBeginPath( vg);
-                  nvgMoveTo( vg, rect.origin.x, rect.origin.y);
-                  nvgLineTo( vg, rect.origin.x, CGRectGetMaxY( rect));
-                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
-                  nvgClosePath( vg);
-                  nvgFillColor( vg, color);
-                  nvgFill( vg);
+                  CGContextBeginPath( context);
+                  CGContextMoveTo( context, CGPointMake( rect.origin.x, rect.origin.y));
+                  CGContextLineTo( context, CGPointMake( rect.origin.x, CGRectGetMaxY( rect)));
+                  CGContextLineTo( context, CGPointMake( CGRectGetMaxX( rect), CGRectGetMinY( rect)));
+                  CGContextClosePath( context);
+                  CGContextFillColor( context, color);
+                  CGContextFill( context);
 
-                  nvgBeginPath( vg);
-                  nvgMoveTo( vg, rect.origin.x, CGRectGetMaxY( rect));
-                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMaxY( rect));
-                  nvgLineTo( vg, CGRectGetMaxX( rect), CGRectGetMinY( rect));
-                  nvgClosePath( vg);
+                  CGContextBeginPath( context);
+                  CGContextMoveTo( context, CGPointMake( rect.origin.x, CGRectGetMaxY( rect)));
+                  CGContextLineTo( context, CGPointMake( CGRectGetMaxX( rect), CGRectGetMaxY( rect)));
+                  CGContextLineTo( context, CGPointMake( CGRectGetMaxX( rect), CGRectGetMinY( rect)));
+                  CGContextClosePath( context);
                   gray = CGColorGetGray( color);
-                  nvgFillColor( vg, CGColorMakeWithGray( gray));
-                  nvgFill( vg);
+                  CGContextFillColor( context, CGColorMakeWithGray( gray));
+                  CGContextFill( context);
 
                   if( gray > 0.33)
-                     nvgTextColor( vg, [UIColor blackColor]);
+                     CGContextTextColor( context, [UIColor blackColor]);
                   else
-                     nvgTextColor( vg, [UIColor whiteColor]);
-                  nvgTextBackgroundColor( vg, CGColorMakeWithGray( gray));
+                     CGContextTextColor( context, [UIColor whiteColor]);
+                  CGContextTextBackgroundColor( context, CGColorMakeWithGray( gray));
 
                   sprintf( buf, "%.3f", gray);
-                  nvgText( vg, CGRectGetMaxX( rect) - 2, CGRectGetMaxY( rect) -2, buf, NULL);
+                  CGContextText( context, CGPointMake( CGRectGetMaxX( rect) - 2, CGRectGetMaxY( rect) - 2), buf, 0);
                }
                ++i;
             }
          }
-         nvgShapeAntiAlias( vg, 1);
+         CGContextShapeAntiAlias( context, 1);
       }
    }
    return( YES);

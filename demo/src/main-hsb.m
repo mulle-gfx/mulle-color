@@ -9,15 +9,11 @@
 
 static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
 {
-   struct NVGcontext   *vg;
    CGRect              canvas;
    CGRect              rows[ ROWS];
    CGRect              grid[ ROWS][ COLS];
    NSUInteger          x, y;
    CGRect              rect;
-   NVGpaint            paint;
-
-   vg = CGContextGetNVGContext( context);
 
    canvas = [layer canvas];
    canvas = CGRectInset( canvas, 20, 20);
@@ -31,20 +27,18 @@ static BOOL   drawStuff( CGGraphicsLayer *layer, CGContext *context)
          rect = CGRectIntegral( grid[ y][ x]);
 
          // HSBA 0.0 and 1.0 are identical, so don't show 1.0
-         paint = nvgLinearGradient(vg, CGRectGetMinX( rect),
-                                       CGRectGetMinY( rect),
-                                       CGRectGetMaxX( rect),
-                                       CGRectGetMinY( rect),
-                                       CGColorMakeWithHSBA( (float) x / COLS, 0.0, (float) y / (ROWS - 1), 1.0),
-                                       CGColorMakeWithHSBA( (float) x / COLS, 1.0, (float) y / (ROWS - 1), 1.0));
-         mvgBeginPath( vg);
-         mvgRect( vg, rect);
-         mvgFillPaint( vg, paint);
-         mvgFill(vg);
+         CGContextBeginPath( context);
+         CGContextRect( context, rect);
+         CGContextSetFillLinearGradient( context,
+                                         CGPointMake( CGRectGetMinX( rect), CGRectGetMinY( rect)),
+                                         CGPointMake( CGRectGetMaxX( rect), CGRectGetMinY( rect)),
+                                         CGColorMakeWithHSBA( (float) x / COLS, 0.0, (float) y / (ROWS - 1), 1.0),
+                                         CGColorMakeWithHSBA( (float) x / COLS, 1.0, (float) y / (ROWS - 1), 1.0));
+         CGContextFill( context);
 
-         mvgStrokeColor(vg, CGColorMakeBlack());
-         mvgStrokeWidth( vg, 1.0);
-         mvgStroke( vg);
+         CGContextStrokeColor( context, CGColorMakeBlack());
+         CGContextStrokeWidth( context, 1.0);
+         CGContextStroke( context);
       }
    }
    return( YES);
