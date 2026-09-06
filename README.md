@@ -4,7 +4,9 @@
 
 This library defines a `struct CGColor` which is a RGBA representation of a
 color with a `float` for red, green, blue, alpha each. The value range for each
-color component is 0.0 to 1.0 (inclusive).
+color component is 0.0 to 1.0 (inclusive). The color model is **gamma-encoded
+(non-linear) sRGB with straight alpha** — matching UIColor, nanovg, and CSS
+hex notation.
 
 You have to trust your optimizing compiler with this library. gcc or clang
 should have no problems reducing many of the functions to close to nothing.
@@ -18,15 +20,17 @@ should have no problems reducing many of the functions to close to nothing.
 | CGColorMakeWithRGB            | construct an opaque color from r, g, b (alpha 1.0)
 | CGColorMakeWithRGBA           | the most basic color construction function
 | CGColorMakeWithGray           | construct a gray scale color with alpha 1.0
+| CGColorMakeWithGrayAlpha      | construct a gray scale color with explicit alpha
 | CGColorMakeWithHSLA           | construct a color from hue, saturation, lightness and alpha
 | CGColorMakeWithHSL            | [HSL and HSV](https://en.wikipedia.org/wiki/HSL_and_HSV)
 | CGColorMakeWithHSVA           | the alpha level is also 0.0-1.0 (different in most other libraries)
 | CGColorMakeWithHSV            | construct a color from hue, saturation and value
-| CGColorMakeWithHSB            | similar to HSV, but the components may "overshoot" the 0.0 to 1.0 range, which is useful for animation
+| CGColorMakeWithHSB            | similar to HSV, but the components are clamped to 0.0 to 1.0 with hue wrapping
 | CGColorMakeWithHSBA           | [HSB color system](https://learnui.design/blog/the-hsb-color-system-practicioners-primer.html)
 | CGColorMakeRandom             | Sometimes useful for debugging
 | CGColorMakeRandomOpaque       |
 | CGColorMakeWithUTF8String     | accepts hex color strings like '#fff' but also common color names like "goldenrod"
+| CGColorMakeWithOKLab          | construct from perceptually uniform OKLab (L, a, b, alpha)
 
 #### Hex color format
 
@@ -43,6 +47,21 @@ storage.
 | CGColorGetHexColor        | Get a `CGHexColor` from the RGBA color.
 | CGColorMakeWithHexColor   | Create a RGBA color from a `CGHexColor`
 
+#### sRGB and Luminance functions
+
+These functions convert between the gamma-encoded sRGB representation and
+linear light. Use them for physically meaningful brightness calculations,
+WCAG accessibility compliance, or OKLab interop.
+
+| Name                                 | Description
+|--------------------------------------|-------------------------
+| CGColorComponentGetLinear            | sRGB EOTF: gamma-encoded → linear light
+| CGColorComponentMakeWithLinear       | inverse EOTF: linear → gamma-encoded
+| CGColorGetLinearRGBAComponents       | all four components (alpha stays linear)
+| CGColorMakeWithLinearRGBAComponents  | create sRGB CGColor from linear components
+| CGColorGetLuminance                  | relative luminance Y per WCAG 2.x (linearizes internally)
+| CGColorGetContrastRatio              | WCAG 2.x contrast ratio between two colors (1.0–21.0)
+
 #### Alpha information functions
 
 | Name                         | Description
@@ -56,11 +75,14 @@ storage.
 |------------------------------|-------------------------
 | CGColorGetNumberOfComponents | always 4 (RGBA)
 | CGColorGetRGBAComponents     | copy the red, green, blue, alpha values into an array
-| CGColorGetGray               | the gray level is not just (r+g+b) / 3, but Rec. 709 luminance weighted towards green, scaled by alpha
+| CGColorGetGray               | fast display-referred luma (Rec. 709 on gamma values, scaled by alpha)
+| CGColorGetLuminance          | proper relative luminance (linearizes, then Rec. 709)
+| CGColorGetContrastRatio      | WCAG 2.x contrast ratio between two colors
 | CGColorGetAlpha              | the alpha component
 | CGColorGetHSLAComponents     |
 | CGColorGetHSVAComponents     |
 | CGColorGetHSBAComponents     |
+| CGColorGetOKLabComponents    | perceptually uniform OKLab (linearizes internally)
 | CGColorIsTransparent         | 1.0 if the alpha is effectively zero
 | CGColorIsOpaque              | 1.0 if the alpha is effectively 1.0
 | CGColorEqualToColor          | bitwise comparison of all four components
@@ -71,7 +93,7 @@ storage.
 |------------------------------|-------------------------
 | CGColorDim                   | Turn down the brightness by a specific value (via HSL)
 | CGColorLighten               | Turn up the brightness by a specific value (via HSL)
-| CGColorSuggestTextColor      | pick black or white text, whichever contrasts better on the background
+| CGColorSuggestTextColor      | pick black or white text using WCAG luminance threshold
 
 
 
@@ -107,8 +129,26 @@ int  main( void)
 }
 ```
 
-`CGColorGetGray` is not a naive average: it uses Rec. 709 luminance
-coefficients, which weigh green strongest.
+`CGColorGetGray` is a fast display-referred luma using Rec. 709 coefficients
+in gamma space, scaled by alpha. For physically correct brightness use
+`CGColorGetLuminance`, which linearizes first.
+
+Check WCAG contrast compliance:
+
+``` c
+#include <mulle-color/mulle-color.h>
+
+int  main( void)
+{
+   CGColor  text = CGColorMakeWithUTF8String( "#333333");
+   CGColor  bg   = CGColorMakeWithUTF8String( "#f0f0f0");
+   float    cr   = CGColorGetContrastRatio( text, bg);
+
+   printf( "contrast ratio: %.1f:1 (%s AA for normal text)\n",
+           cr, cr >= 4.5f ? "passes" : "fails");
+   return( 0);
+}
+```
 
 
 ### You are here
