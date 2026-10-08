@@ -1,1 +1,1 @@
-mulle-color;${MULLE__COLOR_NODETYPE:-tar};;8A347770-7E0B-4F4A-B4A8-C223710AA720;${MULLE__COLOR_URL:-https://github.com/mulle-gfx/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;
+mulle-color;${MULLE__COLOR_NODETYPE:-tar};;E4643E5B-6109-448B-83CB-2BF766FBA0FE;${MULLE__COLOR_URL:-https://github.com/nat/mulle-color/archive/${MULLE_TAG}.tar.gz};${MULLE__COLOR_BRANCH};${MULLE__COLOR_TAG:-latest};;
