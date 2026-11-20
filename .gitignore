@@ -69,3 +69,5 @@ REVIEW.md
 *.orig
 *.workspace
 *.*-workspace
+BUGREPORT-*.md
+FEATURE-*.md
