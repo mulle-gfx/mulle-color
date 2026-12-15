@@ -1,6 +1,7 @@
 ### 0.0.3
 
 
+
 * README now shows how to add mulle-color as a CMake subproject via FetchContent, including linking against the `mulle-color` target
 * install instructions reworked around a ``PREFIX_DIR`` variable with ``MULLE_SDK_PATH`/`CMAKE_INSTALL_PREFIX`/`CMAKE_PREFIX_PATH``
 * added download links for the latest tar and zip archives
